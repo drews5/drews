@@ -1,23 +1,56 @@
 {
-  "updated": "2026-11-30",
-  "location": { "label": "Minneapolis", "lat": 44.9778, "lon": -93.2650 },
+  "location": {
+    "label": "Minneapolis",
+    "lat": 44.9778,
+    "lon": -93.265
+  },
+  "notes": [
+    "Gym today: Pull (back, biceps)",
+    "Vocal U ICCA withdrawal deadline is today, Dec 1"
+  ],
   "schedule": [
-    { "time": "9:55 AM", "title": "IDSC 4590 Midterm Part A, Nelson 1-127" },
-    { "time": "11:30 AM", "title": "Breakout room, Nelson 1-134" },
-    { "time": "11:50 AM", "title": "Case 9 presentation with Max, Nelson 2-219" },
-    { "time": "1:30 PM", "title": "Breakout room, Nelson 1-146" },
-    { "time": "1:45 PM", "title": "IDSC 4504, Nelson 2-233" },
-    { "time": "4:00 PM", "title": "Focker In-Law, AMC Southdale 16" },
-    { "time": "6:40 PM", "title": "Hunger Games: Sunrise on the Reaping, AMC Southdale 16" }
+    {
+      "time": "9:00 AM",
+      "title": "Pay Rent"
+    },
+    {
+      "time": "11:10 AM",
+      "title": "BA 3033W: Business Communication, Nelson Hall 1-136"
+    },
+    {
+      "time": "12:30 PM",
+      "title": "Breakout room, Nelson 1-133"
+    },
+    {
+      "time": "1:40 PM",
+      "title": "IDSC 4501: Python for Business Analytics, Nelson Hall L-117"
+    },
+    {
+      "time": "5:00 PM",
+      "title": "BBoard Beyond Borders Trivia Night, Nelson 2-206"
+    }
   ],
   "tasks": [
-    { "title": "IDSC 4501 Class 10 In-Class Activity", "due": "due Tue 11:59 PM" },
-    { "title": "IDSC 4590 Midterm Part B, one 70-min attempt", "due": "window closes Wed 8:00 AM" },
-    { "title": "IDSC 4504 Quiz 3, 60 min timed", "due": "due Wed 11:59 PM" }
+    {
+      "due": "due Tue 11:59 PM",
+      "title": "IDSC 4501 Class 10 In-Class Activity"
+    },
+    {
+      "due": "due Wed 8:00 AM",
+      "title": "IDSC 4590 Midterm Part B"
+    },
+    {
+      "due": "due Wed 11:59 PM",
+      "title": "IDSC 4204W Guest Speaker Takeaway 4"
+    },
+    {
+      "due": "due Wed 11:59 PM",
+      "title": "IDSC 4204W Proposal Section B (Peer Review)"
+    },
+    {
+      "due": "due Wed 11:59 PM",
+      "title": "IDSC 4504 Quiz 3"
+    }
   ],
-  "notes": [
-    "Gym today: Push (chest, shoulders, triceps)",
-    "Vocal U ICCA withdrawal deadline is tomorrow, Dec 1",
-    "Rent autopay runs Dec 2"
-  ]
+  "updated": "2026-12-01"
 }
