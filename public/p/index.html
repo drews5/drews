@@ -51,26 +51,26 @@
   #brief {
     position:fixed; inset:0; z-index:8; opacity:0; pointer-events:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:4vh 5vw;
+    padding:2vh 3vw;
   }
   #brief.on { pointer-events:auto; }
-  #brief .greet { font-size:clamp(20px,3vw,30px); font-weight:500; color:#33506e; letter-spacing:.02em; }
-  #brief .clock { font-size:clamp(64px,13vw,150px); font-weight:200; line-height:1.02; color:#16324f; }
-  #brief .date { font-size:clamp(16px,2.2vw,24px); color:#4a6a8a; margin-bottom:3.2vh; }
-  #brief .cards { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; max-width:1100px; width:100%; }
+  #brief .greet { font-size:clamp(18px,2.4vw,26px); font-weight:500; color:#33506e; letter-spacing:.02em; }
+  #brief .clock { font-size:clamp(46px,8.5vw,100px); font-weight:200; line-height:1.02; color:#16324f; }
+  #brief .date { font-size:clamp(15px,2vw,21px); color:#4a6a8a; margin-bottom:1.8vh; }
+  #brief .cards { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; max-width:1240px; width:100%; }
   .card {
     background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.65);
-    border-radius:20px; padding:22px 26px; min-width:300px; flex:1 1 320px; max-width:520px;
+    border-radius:18px; padding:16px 20px; min-width:250px; flex:1 1 270px; max-width:400px;
     backdrop-filter: blur(6px); box-shadow:0 12px 40px rgba(30,60,100,.12); color:#17334e;
   }
   .card h2 { font-size:12.5px; text-transform:uppercase; letter-spacing:.14em; color:#5b7b9c; margin-bottom:12px; font-weight:700; }
-  .card .big { font-size:42px; font-weight:250; line-height:1.1; }
-  .card .row { font-size:17px; line-height:1.55; color:#24455f; }
+  .card .big { font-size:34px; font-weight:250; line-height:1.1; }
+  .card .row { font-size:15.5px; line-height:1.45; color:#24455f; }
   .card .row .tm { display:inline-block; min-width:86px; font-weight:650; color:#16324f; }
   .card .muted { color:#5b7b9c; font-size:15px; }
   #brief .testTag { margin-top:14px; font-size:12px; letter-spacing:.2em; color:#8aa3ba; text-transform:uppercase; }
   #backBtn {
-    margin-top:3.4vh; font-size:14.5px; padding:11px 26px; border-radius:999px; cursor:pointer;
+    margin-top:2vh; font-size:14.5px; padding:11px 26px; border-radius:999px; cursor:pointer;
     border:1px solid rgba(30,60,100,.25); background:rgba(255,255,255,.4); color:#33506e;
   }
 </style>
@@ -116,6 +116,7 @@
 <div id="chip"><div class="t" id="chipTime">--:--</div><div class="w" id="chipWake"></div></div>
 
 <div id="brief">
+ <div id="briefInner" style="display:flex; flex-direction:column; align-items:center; width:100%;">
   <div class="greet" id="greet">Good morning, Drew</div>
   <div class="clock" id="briefClock">--:--</div>
   <div class="date" id="briefDate"></div>
@@ -138,6 +139,7 @@
   </div>
   <div class="testTag" id="testTag" style="display:none;">Test run</div>
   <button id="backBtn">Back to black</button>
+ </div>
 </div>
 
 <script>
@@ -213,7 +215,7 @@
     for(var i=0;i<n;i++) stars.push({ x:Math.random(), y:Math.random()*0.62, r:Math.random()*1.3+0.3, p:Math.random()*6.28 });
   }
   function resize(){ sky.width = window.innerWidth; sky.height = window.innerHeight; seedStars(); if(state==="brief") drawSky(1); }
-  window.addEventListener("resize", resize); resize();
+  window.addEventListener("resize", function(){ resize(); fitBrief(); }); resize();
 
   function drawSky(t){
     var w = sky.width, h = sky.height;
@@ -272,8 +274,18 @@
     loadBriefData();
     requestAnimationFrame(sunriseLoop);
   }
+  function fitBrief(){
+    var inner = $("briefInner");
+    if(!inner) return;
+    inner.style.transform = "";
+    var sh = inner.scrollHeight, sw = inner.scrollWidth;
+    if(!sh || !sw) return;
+    var k = Math.min(1, (window.innerHeight*0.97)/sh, (window.innerWidth*0.97)/sw);
+    if(k < 1) inner.style.transform = "scale(" + k + ")";
+  }
   function finishSunrise(){
     state = "brief";
+    setTimeout(fitBrief, 60); setTimeout(fitBrief, 600);
     $("brief").style.opacity = 1;
     $("brief").classList.add("on");
     updateClock();
@@ -421,6 +433,7 @@
     }
     if(sh){ $("schedBody").innerHTML = sh; $("schedCard").style.display = "block"; }
     if(th){ $("taskBody").innerHTML = th; $("taskCard").style.display = "block"; }
+    fitBrief();
   }
   function loadWeather(){
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + briefCfg.lat + "&longitude=" + briefCfg.lon +
@@ -437,7 +450,7 @@
       $("wWear").textContent = wearLine(lo, hi, pp);
     }).catch(function(){
       $("wCond").textContent = "Weather unavailable right now.";
-    });
+    }).then(function(){ fitBrief(); });
   }
 
   updateClock();
