@@ -16,12 +16,23 @@
   #panel .box { text-align:center; max-width:520px; padding:32px; }
   #panel h1 { font-size:22px; font-weight:600; letter-spacing:.04em; color:#cfcfcf; margin-bottom:6px; }
   #panel p.sub { font-size:14px; color:#7a7a7a; margin-bottom:28px; line-height:1.5; }
-  #panel label { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:#8a8a8a; margin:18px 0 8px; }
-  #panel input[type="time"], #panel select {
-    font-size:30px; padding:10px 16px; border-radius:12px; border:1px solid #2c2c2c;
-    background:#101010; color:#f0f0f0; text-align:center; color-scheme:dark;
+  #panel label { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:#8a8a8a; margin:20px 0 10px; }
+  .stepper { display:flex; align-items:center; justify-content:center; gap:14px; }
+  .stepper .val { font-size:46px; font-weight:250; min-width:86px; text-align:center; color:#f2f2f2; }
+  .stepper .colon { font-size:40px; color:#666; }
+  .stepper .ap { font-size:24px; font-weight:600; min-width:64px; text-align:center; color:#f2f2f2; }
+  .sbtn {
+    width:58px; height:58px; border-radius:50%; border:1px solid #333; background:#141414; color:#eee;
+    font-size:26px; line-height:1; cursor:pointer; flex:0 0 auto;
   }
-  #panel select { font-size:18px; }
+  .sbtn:active { background:#2a2a2a; transform:scale(.94); }
+  .presets { margin-top:14px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .pill {
+    font-size:15px; padding:9px 16px; border-radius:999px; border:1px solid #2c2c2c;
+    background:#101010; color:#bbb; cursor:pointer;
+  }
+  .pill:active { transform:scale(.96); }
+  .pill.sel { background:#f5f5f5; color:#000; border-color:#f5f5f5; font-weight:650; }
   #beginBtn {
     margin-top:30px; font-size:17px; font-weight:600; padding:14px 34px; border:none; border-radius:999px;
     background:#f5f5f5; color:#000; cursor:pointer;
@@ -77,16 +88,31 @@
   <div class="box">
     <h1>Projector Wake</h1>
     <p class="sub">The screen stays black and the projector stays on.<br>At your wake time, a sunrise fades in, then your morning brief.</p>
-    <label for="wakeTime">Wake me at</label>
-    <input type="time" id="wakeTime" value="07:00">
-    <label for="sunriseLen">Sunrise length</label>
-    <select id="sunriseLen">
-      <option value="5">5 minutes</option>
-      <option value="10" selected>10 minutes</option>
-      <option value="15">15 minutes</option>
-      <option value="20">20 minutes</option>
-    </select>
-    <br>
+    <label>Wake me at</label>
+    <div class="stepper">
+      <button class="sbtn" id="hDown" aria-label="Hour down">&#8722;</button>
+      <div class="val" id="hVal">7</div>
+      <button class="sbtn" id="hUp" aria-label="Hour up">+</button>
+      <div class="colon">:</div>
+      <button class="sbtn" id="mDown" aria-label="Minute down">&#8722;</button>
+      <div class="val" id="mVal">00</div>
+      <button class="sbtn" id="mUp" aria-label="Minute up">+</button>
+      <button class="pill" id="apBtn" style="font-size:19px; padding:12px 18px;">AM</button>
+    </div>
+    <div class="presets">
+      <button class="pill preset" data-t="6:00 AM">6:00 AM</button>
+      <button class="pill preset" data-t="6:30 AM">6:30 AM</button>
+      <button class="pill preset" data-t="7:00 AM">7:00 AM</button>
+      <button class="pill preset" data-t="7:30 AM">7:30 AM</button>
+      <button class="pill preset" data-t="8:00 AM">8:00 AM</button>
+    </div>
+    <label>Sunrise length</label>
+    <div class="presets" id="lenRow">
+      <button class="pill lenpill" data-m="5">5 min</button>
+      <button class="pill lenpill sel" data-m="10">10 min</button>
+      <button class="pill lenpill" data-m="15">15 min</button>
+      <button class="pill lenpill" data-m="20">20 min</button>
+    </div>
     <button id="beginBtn">Begin night mode</button>
     <p class="hint">Once it starts: one tap shows the time, five quick taps run a test sunrise.</p>
   </div>
@@ -271,19 +297,46 @@
     if(d.getTime() <= n.getTime()) d.setDate(d.getDate()+1);
     return d.getTime();
   }
+  /* click-friendly time picker (no keyboard, no native inputs) */
+  var selH = 7, selM = 0, selAP = "AM", selLen = 10;
+  function renderPicker(){
+    $("hVal").textContent = selH;
+    $("mVal").textContent = String(selM).padStart(2,"0");
+    $("apBtn").textContent = selAP;
+    var pills = document.querySelectorAll(".lenpill");
+    for(var i=0;i<pills.length;i++) pills[i].classList.toggle("sel", parseInt(pills[i].getAttribute("data-m"),10) === selLen);
+  }
+  function stepH(d){ selH = ((selH - 1 + d + 12) % 12) + 1; renderPicker(); }
+  function stepM(d){ selM = (selM + d*5 + 60) % 60; renderPicker(); }
+  $("hUp").addEventListener("click", function(){ stepH(1); });
+  $("hDown").addEventListener("click", function(){ stepH(-1); });
+  $("mUp").addEventListener("click", function(){ stepM(1); });
+  $("mDown").addEventListener("click", function(){ stepM(-1); });
+  $("apBtn").addEventListener("click", function(){ selAP = (selAP === "AM") ? "PM" : "AM"; renderPicker(); });
+  var presets = document.querySelectorAll(".preset");
+  for(var i=0;i<presets.length;i++){ presets[i].addEventListener("click", function(){
+    var m = this.getAttribute("data-t").match(/(\d+):(\d+)\s(AM|PM)/);
+    selH = parseInt(m[1],10); selM = parseInt(m[2],10); selAP = m[3]; renderPicker();
+  }); }
+  var lenpills = document.querySelectorAll(".lenpill");
+  for(var j=0;j<lenpills.length;j++){ lenpills[j].addEventListener("click", function(){
+    selLen = parseInt(this.getAttribute("data-m"),10); renderPicker();
+  }); }
+  renderPicker();
+
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem("projectorWake") || "null"); } catch(e){}
   if(saved && saved.wakeAt > Date.now()){
     wakeAt = saved.wakeAt; sunriseMs = (saved.sunriseMin || 10)*60*1000;
     var wd = new Date(wakeAt);
-    $("wakeTime").value = String(wd.getHours()).padStart(2,"0") + ":" + String(wd.getMinutes()).padStart(2,"0");
-    $("sunriseLen").value = String(saved.sunriseMin || 10);
+    var h24 = wd.getHours();
+    selAP = h24 >= 12 ? "PM" : "AM"; selH = h24 % 12 || 12; selM = wd.getMinutes();
+    selLen = saved.sunriseMin || 10; renderPicker();
   }
   $("beginBtn").addEventListener("click", function(){
-    var parts = $("wakeTime").value.split(":");
-    if(parts.length < 2) return;
-    wakeAt = nextOccurrence(parseInt(parts[0],10), parseInt(parts[1],10));
-    var mins = parseInt($("sunriseLen").value, 10) || 10;
+    var h24 = (selH % 12) + (selAP === "PM" ? 12 : 0);
+    wakeAt = nextOccurrence(h24, selM);
+    var mins = selLen;
     sunriseMs = mins*60*1000;
     try { localStorage.setItem("projectorWake", JSON.stringify({ wakeAt:wakeAt, sunriseMin:mins })); } catch(e){}
     if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
