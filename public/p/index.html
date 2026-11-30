@@ -127,9 +127,13 @@
       <div class="row muted" id="wRange"></div>
       <div class="row" id="wWear" style="margin-top:8px;"></div>
     </div>
-    <div class="card" id="todayCard" style="display:none;">
-      <h2>Today</h2>
-      <div id="todayBody"></div>
+    <div class="card" id="schedCard" style="display:none;">
+      <h2>Today's Schedule</h2>
+      <div id="schedBody"></div>
+    </div>
+    <div class="card" id="taskCard" style="display:none;">
+      <h2>Tasks &amp; Deadlines</h2>
+      <div id="taskBody"></div>
     </div>
   </div>
   <div class="testTag" id="testTag" style="display:none;">Test run</div>
@@ -249,8 +253,12 @@
     if(state !== "sunrise") return;
     var t = (Date.now() - sunriseStart) / sunriseDur;
     if(t >= 1){ drawSky(1); finishSunrise(); return; }
-    drawSky(Math.max(0,t));
-    $("brief").style.opacity = Math.max(0, Math.min(1, (t-0.78)/0.2));
+    t = Math.max(0, t);
+    // Perceptual ramp: human eyes read early light changes as big jumps, so the
+    // first stretch stays very dark and most brightening happens near the end.
+    var te = Math.pow(t, 1.8);
+    drawSky(te);
+    $("brief").style.opacity = Math.max(0, Math.min(1, (te-0.80)/0.18));
     requestAnimationFrame(sunriseLoop);
   }
   function startSunrise(isTest){
@@ -397,18 +405,22 @@
       renderToday(b);
     }).catch(function(){ renderToday(null); }).then(loadWeather);
   }
+  function esc(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
   function renderToday(b){
-    var card = $("todayCard"), body = $("todayBody"), html = "";
+    var sh = "", th = "";
     if(b){
       (b.schedule || []).forEach(function(it){
-        html += '<div class="row"><span class="tm">' + it.time + '</span>' + it.title + '</div>';
+        sh += '<div class="row"><span class="tm">' + esc(it.time) + '</span>' + esc(it.title) + '</div>';
+      });
+      (b.tasks || []).forEach(function(t){
+        th += '<div class="row">' + esc(t.title) + (t.due ? ' <span class="muted">\u00B7 ' + esc(t.due) + '</span>' : '') + '</div>';
       });
       (b.notes || []).forEach(function(n){
-        html += '<div class="row" style="margin-top:6px;">' + n + '</div>';
+        th += '<div class="row muted" style="margin-top:6px;">' + esc(n) + '</div>';
       });
     }
-    if(html){ body.innerHTML = html; card.style.display = "block"; }
-    else card.style.display = "none";
+    if(sh){ $("schedBody").innerHTML = sh; $("schedCard").style.display = "block"; }
+    if(th){ $("taskBody").innerHTML = th; $("taskCard").style.display = "block"; }
   }
   function loadWeather(){
     var url = "https://api.open-meteo.com/v1/forecast?latitude=" + briefCfg.lat + "&longitude=" + briefCfg.lon +
