@@ -16,7 +16,7 @@ function initializeInquiryForms(doc=document,fetcher=fetch,deadline=15000){
    const body=JSON.stringify(payload);
    if(body!==lastBody){lastBody=body;submissionId=crypto.randomUUID();}
    payload.id=submissionId;
-   const email=form.action.slice('https://formsubmit.co/'.length);
+   const email=form.action.slice('mailto:'.length);
    fallback.href='mailto:'+email+'?subject='+encodeURIComponent(data.get('_subject')||'The Re-Write It Project')+'&body='+encodeURIComponent(Object.entries(payload).filter(([key])=>key!=='id').map(([key,value])=>key+': '+value).join('\n\n'));
    const label=send.textContent,controller=new AbortController();let timer;
    busy=true;send.disabled=true;send.textContent='Sending…';form.setAttribute('aria-busy','true');

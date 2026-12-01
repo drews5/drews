@@ -14,15 +14,14 @@ export function buildSuggestionPayload(form,context,images=[]){
   'Sent from':context.route?'https://drews.click/rewrite'+(context.route==='/'?'/':context.route+'/'):'Editor dashboard'
  };
 }
-export function suggestionResult(response,result){
- if(/activat|confirm.*email|email.*confirm/i.test(result.message||''))return 'activation';
- if(!response.ok||!(result.success===true||result.success==='true'))throw Error('Couldn’t send. Please try again.');
- return 'sent';
+export function suggestionResult(result,id){
+ if(result?.success!==true||result.id!==id||!['queued','sent'].includes(result.status))throw Error('Couldn’t confirm receipt.');
+ return 'received';
 }
-export function initializeSuggestions({doc=document,fetcher=fetch,getContext,uploadPhoto}){
+export function initializeSuggestions({doc=document,fetcher=fetch,getContext,uploadPhoto,submitSuggestion=async payload=>{const response=await fetcher('/suggestions',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload),signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Couldn’t confirm receipt.');return response.json();}}){
  const dialog=doc.querySelector('#suggestion-dialog'),form=doc.querySelector('#suggestion-form'),fields=doc.querySelector('#suggestion-fields'),success=doc.querySelector('#suggestion-success'),status=doc.querySelector('#suggestion-status'),send=doc.querySelector('#suggest-send'),files=doc.querySelector('#suggest-images'),page=doc.querySelector('#suggest-page');
  const fallback=doc.querySelector('#suggest-email-fallback');
- let pagesLoaded=false,busy=false,started=false,opener=null;const uploadedImages=new WeakMap();
+ let pagesLoaded=false,busy=false,started=false,opener=null,lastBody=null,submissionId=null;const uploadedImages=new WeakMap();
  function selectCurrentPage(){const current=getContext().route||'site-wide';page.value=[...page.options].some(option=>option.value===current)?current:'site-wide';}
  async function loadPages(){
   if(pagesLoaded)return;
@@ -43,8 +42,10 @@ export function initializeSuggestions({doc=document,fetcher=fetch,getContext,upl
   busy=true;send.disabled=true;doc.querySelector('#suggest-close').disabled=true;
   try{
    const images=[];for(const file of files.files){send.textContent='Uploading…';if(!uploadedImages.has(file))uploadedImages.set(file,await uploadPhoto(file));images.push(uploadedImages.get(file));}if(images.length)payload.Images=images.join('\n');fallback.href=emailFallback(payload);send.textContent='Sending…';
-   const response=await fetcher('https://formsubmit.co/ajax/'+suggestionRecipient,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
-   if(suggestionResult(response,await response.json())==='activation'){status.textContent='Drew needs to confirm the FormSubmit email first. You can email your request instead.';fallback.hidden=false;status.focus();return;}
+   const queued={kind:'suggestion',name:payload.name,email:payload.email,message:payload.Message,page:payload.Page,selection:payload['Selected item']||'',source:payload['Sent from'],images:payload.Images||''};
+   const body=JSON.stringify(queued);if(body!==lastBody){lastBody=body;submissionId=crypto.randomUUID();}
+   suggestionResult(await submitSuggestion({...queued,id:submissionId}),submissionId);
+   lastBody=null;submissionId=null;
    fields.hidden=true;success.hidden=false;doc.querySelector('#suggest-success-heading').focus();form.reset();started=false;
   }catch(error){status.textContent=(error.name==='TimeoutError'||error.name==='AbortError'?'Sending timed out.':error.message==='Failed to fetch'?'Check your connection.':'Couldn’t confirm delivery.')+' Your request is still here. Retry or email it instead. If a photo did not upload, attach it to your email.';fallback.hidden=false;status.focus();}
   finally{busy=false;send.disabled=false;send.textContent='Send to Drew';doc.querySelector('#suggest-close').disabled=false;}

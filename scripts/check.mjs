@@ -20,6 +20,6 @@ await visit(root);assert(count>=30);assert.equal((await readFile(join(root,'CNAM
 const home=await readFile(join(root,'rewrite/index.html'),'utf8');
 assert(home.includes('https://donorbox.org/'));assert(home.includes('https://drews.click/rewrite/'));
 const contact=await readFile(join(root,'rewrite/contact/index.html'),'utf8');
-assert(contact.includes('https://formsubmit.co/therewriteitproject@gmail.com'));
+assert(contact.includes('mailto:therewriteitproject@gmail.com'));
 assert(contact.includes('https://drews.click/rewrite/message-received/'));
 console.log(`PASS: ${count} HTML pages; ${references} local links/assets; forms, checkout, canonical URLs, custom domain.`);

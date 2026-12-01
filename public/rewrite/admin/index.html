@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Website editor | The Re-Write It Project</title><link rel="stylesheet" href="/rewrite/admin/editor.css?v=manage1"><script type="module" src="/rewrite/admin/editor.js?v=suggest3"></script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Website editor | The Re-Write It Project</title><link rel="stylesheet" href="/rewrite/admin/editor.css?v=manage1"><script type="module" src="/rewrite/admin/editor.js?v=resend1"></script></head><body>
 <header><a href="https://drews.click/rewrite/">The Re-Write It Project</a><span>Website editor</span><button id="logout" hidden>Sign out</button></header>
 <div id="suggestion-banner" class="suggestion-banner" hidden><p>Want more detailed edits?</p><button id="suggest-open" type="button" aria-haspopup="dialog" aria-controls="suggestion-dialog">Suggest</button></div>
 <main id="login"><div class="login-card"><h1>Website editor</h1><form id="login-form"><label>Password<input type="password" autocomplete="current-password" id="password" required></label><button class="primary">Sign in</button></form><p id="login-status" role="status"></p></div></main>
@@ -74,7 +74,7 @@
 
 <dialog id="suggestion-dialog" aria-labelledby="suggestion-title">
  <div class="suggestion-dialog-header"><div><h2 id="suggestion-title">Suggest an edit</h2><p>To Drew Scheid · drewscheid05@gmail.com</p></div><button id="suggest-close" type="button" aria-label="Close edit request">×</button></div>
- <form id="suggestion-form" action="https://formsubmit.co/drewscheid05@gmail.com" method="post">
+ <form id="suggestion-form" action="mailto:drewscheid05@gmail.com" method="post" enctype="text/plain">
   <div id="suggestion-fields">
    <div class="suggestion-row"><label>Your name<input id="suggest-name" name="name" autocomplete="name" required maxlength="120"></label><label>Your email<input id="suggest-email" name="email" type="email" autocomplete="email" required maxlength="200"></label></div>
    <label>Page<select id="suggest-page" name="page"><option value="site-wide">Whole website</option></select></label>
@@ -83,7 +83,7 @@
    <label class="suggestion-honey" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label>
    <p id="suggestion-status" role="status" tabindex="-1"></p><div class="suggestion-actions"><button id="suggest-send" type="submit" class="primary">Send to Drew</button><a id="suggest-email-fallback" hidden>Email this request instead</a></div>
   </div>
-  <div id="suggestion-success" hidden><h3 id="suggest-success-heading" tabindex="-1">Sent to Drew</h3><button id="suggest-another" type="button">Send another</button></div>
+  <div id="suggestion-success" hidden><h3 id="suggest-success-heading" tabindex="-1">Request received</h3><button id="suggest-another" type="button">Send another</button></div>
  </form>
 </dialog>
 </body></html>

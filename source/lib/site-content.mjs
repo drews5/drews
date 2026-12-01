@@ -28,8 +28,8 @@ export function applySiteContent(html,values){
  html=html.replace(/<a class="metric"[\s\S]*?<\/a>/g,card=>{const art=card.match(/data-content="metric_(\w+)_label"/)?.[1];if(!art)return card;const number=art==='people'?money(kits):art==='districts'?money(percent)+'%':'$'+money(budget)+'M';return card.replace(/aria-label="[^"]*"/,`aria-label="${escapeHtml(number+' '+v['metric_'+art+'_label']+'. Read about our reporting.')}"`);});
  for(const key of ['donation_url','chapter_application','facebook','instagram','linkedin','budget_source_url','address','chapter_email'])html=html.split(escapeHtml(defaults[key])).join(escapeHtml(v[key]));
  // The service delivery account remains verified and separate from public contact copy.
- const delivery='https://formsubmit.co/'+defaults.email;
- html=html.replace('to '+defaults.email+' through FormSubmit','to __FORM_RECIPIENT__ through FormSubmit');
+ const delivery='mailto:'+defaults.email;
+ html=html.replace('to '+defaults.email+' through our email delivery provider','to __FORM_RECIPIENT__ through our email delivery provider');
  html=html.split(delivery).join('__VERIFIED_FORM_DELIVERY__').split(defaults.email).join(escapeHtml(v.email)).split('__VERIFIED_FORM_DELIVERY__').join(delivery).replace('__FORM_RECIPIENT__',defaults.email);
  const price=Number(v.kit_price),display=money(price);
  html=html.replace(/data-kit-price="5"/g,`data-kit-price="${price}"`).replace(/data-amount="5"/g,`data-amount="${price}"`).replace(/data-gift-amount="5"/g,`data-gift-amount="${price}"`)

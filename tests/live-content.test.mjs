@@ -95,7 +95,7 @@ test('public contact edits preserve the verified form recipient and an unsent me
  const doc=page(contact);initialize(doc);const field=doc.querySelector('textarea');field.value='Please preserve this draft.';
  const action=doc.querySelector('form').getAttribute('action');
  applyLiveContent(doc,defaults,{...defaults,email:'new-team@example.org',chapter_email:'chapters@example.org',address:'A new public mailing address'},config.original);
- assert.equal(field.value,'Please preserve this draft.');assert.equal(doc.querySelector('form').getAttribute('action'),action);assert.ok(action.includes('formsubmit.co/therewriteitproject@gmail.com'));
+ assert.equal(field.value,'Please preserve this draft.');assert.equal(doc.querySelector('form').getAttribute('action'),action);assert.ok(action.includes('mailto:therewriteitproject@gmail.com'));
  assert.equal(doc.querySelector('.footer-email').textContent,'new-team@example.org');assert.ok([...doc.querySelectorAll('.footer-legal p')].some(p=>p.textContent==='A new public mailing address'));
 });
 

@@ -305,4 +305,4 @@ $('#reauth-form').onsubmit=async event=>{
  }catch(error){$('#reauth-status').textContent=error.message;}
  finally{button.disabled=false;}
 };
-initializeSuggestions({getContext:()=>({route,selection:selected?((selected.closest('section')?.querySelector('h2')?.textContent||'')+' '+(selected.alt||selected.textContent||'')).trim().slice(0,200):''}),uploadPhoto:upload});
+initializeSuggestions({getContext:()=>({route,selection:selected?((selected.closest('section')?.querySelector('h2')?.textContent||'')+' '+(selected.alt||selected.textContent||'')).trim().slice(0,200):''}),uploadPhoto:upload,submitSuggestion:payload=>request('/suggestions',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(payload)})});

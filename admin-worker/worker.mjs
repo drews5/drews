@@ -44,6 +44,11 @@ async function handle(request,env){
    await env.CONTENT.delete(key);const token=crypto.randomUUID()+crypto.randomUUID();await env.CONTENT.put('session:'+token,'1',{expirationTtl:28800});return json({token});
   }
   const token=(request.headers.get('Authorization')||'').replace(/^Bearer /,'');if(!/^[a-f0-9-]{72}$/.test(token)||!await env.CONTENT.get('session:'+token))return json({error:'Please sign in again'},401);
+  if(url.pathname==='/suggestions'&&request.method==='POST'){
+   if(!env.INQUIRIES)return json({error:'Form delivery is unavailable'},503);
+   const queued=await env.INQUIRIES.get(env.INQUIRIES.idFromName('public-forms')).fetch(request);
+   return new Response(queued.body,{status:queued.status,headers:{...headers,'Content-Type':'application/json'}});
+  }
   if(url.pathname==='/logout'&&request.method==='POST'){await env.CONTENT.delete('session:'+token);return json({ok:true});}
   const stored=JSON.parse(await env.CONTENT.get('draft')||await env.CONTENT.get('published')||JSON.stringify({revision:0,document:empty()}));
   if(url.pathname==='/draft'&&request.method==='GET')return json(stored,200,{ETag:String(stored.revision)});

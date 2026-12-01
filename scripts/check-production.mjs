@@ -35,7 +35,7 @@ assert(home.includes('data-public-site-origin="'+productionOrigin+'"'));
 assert(home.includes('https://donorbox.org/'));
 assert(!home.includes('Hello!'));
 const contact=await readFile(join(root,'contact/index.html'),'utf8');
-assert(contact.includes('https://formsubmit.co/therewriteitproject@gmail.com'));
+assert(contact.includes('mailto:therewriteitproject@gmail.com'));
 assert(contact.includes(productionOrigin+'/message-received/'));
 assert((await readFile(join(root,'admin/index.html'),'utf8')).includes('/?edit=1'));
 const original=parseHTML(await readFile(resolve(root,'../_site/rewrite/index.html'),'utf8')).document;
