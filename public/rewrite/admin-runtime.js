@@ -40,7 +40,7 @@ export function applyEdits(doc,document,route,{managed=true}={}){
   const binding=sharedBinding(el,doc),shared=binding&&Object.hasOwn(doc.adminSharedValues,binding);
   if(op.text!==undefined&&!(shared&&!['donation_url','chapter_application','facebook','instagram','linkedin','budget_source_url'].includes(binding))){el.textContent=op.text;el.style.whiteSpace='pre-line';if(el.closest('[data-edit-collection]'))el.removeAttribute('data-content');}
   if(op.href&&el.tagName==='A'&&!shared)el.setAttribute('href',op.href);
-  if(op.src&&el.tagName==='IMG'){el.setAttribute('src',op.src);el.removeAttribute('srcset');el.removeAttribute('sizes');el.style.objectFit='contain';}
+  if(op.src&&el.tagName==='IMG'){el.setAttribute('src',op.src);el.removeAttribute('srcset');el.removeAttribute('sizes');el.style.removeProperty('object-fit');const gallery=el.closest('a[data-lightbox]');if(gallery)gallery.setAttribute('href',op.src);}
   if(op.alt!==undefined&&el.tagName==='IMG')el.alt=op.alt;
   if(op.hidden)el.hidden=true;
   for(const old of doc.querySelectorAll('[data-admin-added="'+id+'"]'))old.remove();
@@ -50,6 +50,7 @@ export function applyEdits(doc,document,route,{managed=true}={}){
   if(route==='/team'){applyTeamRoster(doc,document.teamRoster);if(doc.defaultView)doc.dispatchEvent(new doc.defaultView.Event('team-roster-updated'));}
   applyCollections(doc,document.collections?.[route]);
  }
+ for(const link of doc.querySelectorAll('a[data-lightbox]')){const caption=link.closest('figure')?.querySelector('figcaption')?.textContent.trim();if(caption){link.setAttribute('data-caption',caption);link.setAttribute('aria-label','View photograph: '+caption);}}
  syncFAQData(doc);
  projectPublishedUrls(doc);
 }

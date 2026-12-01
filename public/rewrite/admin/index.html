@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Website editor | The Re-Write It Project</title><link rel="stylesheet" href="/rewrite/admin/editor.css?v=manage1"><script type="module" src="/rewrite/admin/editor.js?v=manage1"></script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Website editor | The Re-Write It Project</title><link rel="stylesheet" href="/rewrite/admin/editor.css?v=manage1"><script type="module" src="/rewrite/admin/editor.js?v=suggest3"></script></head><body>
 <header><a href="https://drews.click/rewrite/">The Re-Write It Project</a><span>Website editor</span><button id="logout" hidden>Sign out</button></header>
 <div id="suggestion-banner" class="suggestion-banner" hidden><p>Want more detailed edits?</p><button id="suggest-open" type="button" aria-haspopup="dialog" aria-controls="suggestion-dialog">Suggest</button></div>
 <main id="login"><div class="login-card"><h1>Website editor</h1><form id="login-form"><label>Password<input type="password" autocomplete="current-password" id="password" required></label><button class="primary">Sign in</button></form><p id="login-status" role="status"></p></div></main>
@@ -81,7 +81,7 @@
    <label>What would you like changed?<textarea id="suggest-message" name="message" required maxlength="10000" rows="5" placeholder="Describe the change. You can paste new wording or links here."></textarea></label>
    <label>Screenshot or image <span class="optional">(optional)</span><input id="suggest-images" type="file" accept="image/*" multiple aria-describedby="suggest-image-help suggest-file-status"></label><p id="suggest-image-help" class="field-help">Up to 3 images, 20 MB each.</p><p id="suggest-file-status" class="field-help" role="status"></p>
    <label class="suggestion-honey" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label>
-   <p id="suggestion-status" role="status" tabindex="-1"></p><div class="suggestion-actions"><button id="suggest-send" type="submit" class="primary">Send to Drew</button></div>
+   <p id="suggestion-status" role="status" tabindex="-1"></p><div class="suggestion-actions"><button id="suggest-send" type="submit" class="primary">Send to Drew</button><a id="suggest-email-fallback" hidden>Email this request instead</a></div>
   </div>
   <div id="suggestion-success" hidden><h3 id="suggest-success-heading" tabindex="-1">Sent to Drew</h3><button id="suggest-another" type="button">Send another</button></div>
  </form>
