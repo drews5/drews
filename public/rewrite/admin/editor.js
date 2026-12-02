@@ -56,7 +56,7 @@ $('#preview').addEventListener('load',()=>{frame=$('#preview').contentDocument;r
 async function openPage(page){
  if(dirty&&!await saveDraft())return;
  const load=++pageLoad;route=page.route;loadedHtml='';frame=null;selected=null;pendingSelection='';
- $('#manage-team').hidden=true;$('#manage-page').hidden=true;$('#fields').hidden=true;$('#page-name').textContent=page.title;
+ $('#manage-team').hidden=true;$('#manage-timeline').hidden=true;$('#manage-page').hidden=true;$('#fields').hidden=true;$('#page-name').textContent=page.title;
  $('#preview').srcdoc='';document.body.classList.remove('inspector-open');show('editor');status('Loading page…');renderContent();
  try{
   const response=await fetch(siteUrl('/admin-source/')+adminSourceName(route)+'.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -64,7 +64,7 @@ async function openPage(page){
   const {html}=await response.json();if(load!==pageLoad)return;
   if(typeof html!=='string'||!html)throw Error('The page preview is unavailable.');
   loadedHtml=html;render();$('#manage-team').hidden=route!=='/team'||!loadedHtml.includes('data-team-member=');
-  $('#manage-page').hidden=!managedKinds(parsedPage()).length;setView(view);status('');
+  $('#manage-page').hidden=!managedKinds(parsedPage()).length;$('#manage-timeline').hidden=route!=='/about'||!managedKinds(parsedPage()).includes('milestones');setView(view);status('');
  }catch(error){if(load===pageLoad)status(error.message,true);}
 }
 async function dashboard(){
@@ -305,4 +305,5 @@ $('#reauth-form').onsubmit=async event=>{
  }catch(error){$('#reauth-status').textContent=error.message;}
  finally{button.disabled=false;}
 };
+$('#manage-timeline').onclick=()=>contentManager.open('milestones');
 initializeSuggestions({getContext:()=>({route,selection:selected?((selected.closest('section')?.querySelector('h2')?.textContent||'')+' '+(selected.alt||selected.textContent||'')).trim().slice(0,200):''}),uploadPhoto:upload});

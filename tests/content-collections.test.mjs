@@ -14,6 +14,16 @@ const page=html=>parseHTML(html).document;
 const empty={pages:{},shared:{},values:{}};
 const keys=(doc,kind)=>collectionItems(doc,kind).map(item=>item.id);
 
+test('timeline milestones can be added, reordered, and edited without losing the original entries',async()=>{
+ const doc=page(await source('about')),original=collectionItems(doc,'milestones');
+ const added='1e2d3c4b5a6f7788',first=original[0].id,second=original[1].id;
+ applyEdits(doc,{...empty,collections:{'/about':{milestones:{records:{[added]:{added:true,date:'2024',title:'A new chapter',body:'More students joined.'},[first]:{date:'2020–2021'}},order:[first,added,second]}}}},'/about');
+ const items=collectionItems(doc,'milestones');
+ assert.deepEqual(items.map(item=>item.id),[first,added,second]);
+ assert.equal(items[0].values.date,'2020–2021');assert.equal(items[1].values.title,'A new chapter');
+ assert.equal(items[2].values.title,original[1].values.title);
+});
+
 test('FAQ changes preserve inherited answers, follow saved order, and publish matching structured data',async()=>{
  const doc=page(await source('home')),original=collectionItems(doc,'questions');
  const [first,second,third]=original,added='4cfe55dfaa002e06';
