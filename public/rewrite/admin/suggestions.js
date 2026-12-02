@@ -1,4 +1,5 @@
 export const suggestionRecipient='drewscheid05@gmail.com';
+const suggestionAccessKey='4641657d-8363-4b40-8ded-dcbff27e5154';
 const text=(node,selector)=>node.querySelector(selector).value.trim();
 function emailFallback(payload){return 'mailto:'+suggestionRecipient+'?subject='+encodeURIComponent(payload._subject)+'&body='+encodeURIComponent(Object.entries(payload).filter(([key])=>!key.startsWith('_')).map(([key,value])=>key+': '+value).join('\n\n'));}
 export function buildSuggestionPayload(form,context,images=[]){
@@ -43,8 +44,9 @@ export function initializeSuggestions({doc=document,fetcher=fetch,getContext,upl
   busy=true;send.disabled=true;doc.querySelector('#suggest-close').disabled=true;
   try{
    const images=[];for(const file of files.files){send.textContent='Uploading…';if(!uploadedImages.has(file))uploadedImages.set(file,await uploadPhoto(file));images.push(uploadedImages.get(file));}if(images.length)payload.Images=images.join('\n');fallback.href=emailFallback(payload);send.textContent='Sending…';
-   const response=await fetcher('https://formsubmit.co/ajax/'+suggestionRecipient,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(30000)});
-   if(suggestionResult(response,await response.json())==='activation'){status.textContent='Drew needs to confirm the FormSubmit email first. You can email your request instead.';fallback.hidden=false;status.focus();return;}
+   const {_subject,_replyto,_template,_captcha,_honey,_url,...submissionFields}=payload;
+   const response=await fetcher('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...submissionFields,access_key:suggestionAccessKey,subject:_subject,replyto:_replyto}),signal:AbortSignal.timeout(30000)});
+   if(suggestionResult(response,await response.json())==='activation'){status.textContent='The email service needs verification. You can email your request instead.';fallback.hidden=false;status.focus();return;}
    fields.hidden=true;success.hidden=false;doc.querySelector('#suggest-success-heading').focus();form.reset();started=false;
   }catch(error){status.textContent=(error.name==='TimeoutError'||error.name==='AbortError'?'Sending timed out.':error.message==='Failed to fetch'?'Check your connection.':'Couldn’t confirm delivery.')+' Your request is still here. Retry or email it instead. If a photo did not upload, attach it to your email.';fallback.hidden=false;status.focus();}
   finally{busy=false;send.disabled=false;send.textContent='Send to Drew';doc.querySelector('#suggest-close').disabled=false;}

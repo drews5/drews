@@ -1,5 +1,5 @@
 const origins=new Set(['https://drews.click','https://www.drews.click','https://therewriteitproject.org','https://www.therewriteitproject.org']);
-const recipient='therewriteitproject@gmail.com';
+const formAccessKey='9b5a107d-8865-434d-b91f-0cf552d3800c';
 const kinds={contact:['Contact message','contact'],supplies:['School supply request','receive'],volunteer:['Volunteer application','join']};
 const hash=async value=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const allowedFields={name:120,email:200,organization:200,location:160,students:6,needed:10,interest:200,supplies:500,message:5000};
@@ -54,7 +54,8 @@ export class InquiryService {
    if(job.nextAttempt>now||sent>=3){continue;}
    sent++;
    try{
-    const response=await fetch('https://formsubmit.co/ajax/'+recipient,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...job.payload,'Submission reference':job.id}),signal:AbortSignal.timeout(20000)});
+    const {_subject,_replyto,_template,_captcha,_url,...fields}=job.payload;
+    const response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...fields,access_key:formAccessKey,subject:_subject,replyto:_replyto,'Page':_url,'Submission reference':job.id}),signal:AbortSignal.timeout(20000)});
     const result=await response.json();
     if(/activat|confirm.*email|email.*confirm/i.test(result?.message||''))throw Error('activation');
     if(!response.ok||!(result?.success===true||result?.success==='true'))throw Error('upstream_rejected');
