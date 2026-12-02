@@ -731,3 +731,12 @@ body,input,select,textarea,button{font-family:Alice,Georgia,serif}body{line-heig
 .faq-chevron{color:var(--navy);font:500 20px/1 system-ui;flex:none}
 [data-edit-collection] .faq-item[open] .faq-chevron{transform:rotate(180deg)}
 @media(max-width:700px){.site-update.has-image{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep the kit total on the same line and scale as the hero tagline. */
+.hero-ticker{flex-direction:row;flex-wrap:nowrap;gap:.3em;min-width:0;font-size:23px;line-height:1.25;white-space:nowrap}
+.hero-ticker strong,.hero-ticker span{font:inherit;line-height:inherit;min-width:0}
+.hero-ticker strong{color:var(--coral)}
+.hero-ticker span{color:#fff}
+@media(min-width:1600px){.hero-ticker{font-size:24px}}
+@media(max-width:900px){.hero-ticker{font-size:21px}}
+@media(max-width:700px){.hero-ticker{gap:.3em;min-width:0}.hero-ticker strong,.hero-ticker span{font-size:inherit}}
