@@ -16,7 +16,7 @@ const flush=async()=>{for(let i=0;i<25;i++)await Promise.resolve();};
 for(const kind of ['contact','supplies','volunteer'])test(`${kind} delivery uses a simple request and confirms success before clearing the form`,async()=>{
  let request;const f=fixture(async(url,options)=>{request={url,options};return {ok:true,json:async()=>({success:true,id:JSON.parse(options.body).id,status:'queued'})};},50,kind);
  f.submit();assert.equal(f.button.disabled,true);await flush();
- assert.equal(request.url,'https://admin.example/inquiries');assert.equal(request.options.headers['Content-Type'],'text/plain;charset=UTF-8');const payload=JSON.parse(request.options.body);assert.equal(payload.supplies,'Pens, Pencils');assert.equal(payload.email,'test@example.org');assert.equal(payload.website,undefined);assert.match(payload.id,/^[a-f0-9-]{36}$/);
+ assert.equal(request.url,'https://api.web3forms.com/submit');assert.equal(request.options.headers['Content-Type'],'application/json');const payload=JSON.parse(request.options.body);assert.equal(payload.access_key,'9b5a107d-8865-434d-b91f-0cf552d3800c');assert.equal(payload.supplies,'Pens, Pencils');assert.equal(payload.email,'test@example.org');assert.equal(payload.website,undefined);assert.match(payload.id,/^[a-f0-9-]{36}$/);
  assert.equal(f.form.querySelector('.submission-success').hidden,false);assert.equal(f.resets(),1);assert.equal(f.button.disabled,false);
 });
 for(const mode of ['network','rejected','invalid-json','fetch-hangs','body-hangs'])test(`${mode} restores controls, retains input, and offers an email fallback`,async()=>{

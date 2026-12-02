@@ -22,9 +22,9 @@ function initializeInquiryForms(doc=document,fetcher=fetch,deadline=15000){
    busy=true;send.disabled=true;send.textContent='Sending…';form.setAttribute('aria-busy','true');
    try{
     const delivery=(async()=>{
-     const response=await fetcher(form.dataset.deliveryEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8',Accept:'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+     const response=await fetcher('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...payload,access_key:'9b5a107d-8865-434d-b91f-0cf552d3800c',subject:data.get('_subject')||'The Re-Write It Project',replyto:payload.email}),signal:controller.signal});
      const result=await response.json();
-     if(!response.ok||result?.success!==true||result?.id!==submissionId)throw Error('rejected');
+     if(!response.ok||result?.success!==true)throw Error('rejected');
      return 'received';
     })();
     const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('timeout'));controller.abort();},deadline);});
