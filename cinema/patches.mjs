@@ -348,8 +348,14 @@ import { cinemaManifestTimeoutMs, cinemaUsableAddonUrl } from "../../core/networ
     );
   }`,
    `      DEFAULT_ADDON_URLS
-    ).filter((url) => cinemaUsableAddonUrl(url));
+    );
   }`],
+  [`  async fetchAddon(baseUrl, options = {}) {
+    const cleanBaseUrl = this.canonicalizeUrl(baseUrl);`,`  async fetchAddon(baseUrl, options = {}) {
+    const cleanBaseUrl = this.canonicalizeUrl(baseUrl);
+    if (!cinemaUsableAddonUrl(cleanBaseUrl)) {
+      return { status: "error", message: "addon_unreachable_from_browser" };
+    }`],
   [`        AddonApi.getManifest(manifestUrl, timeoutMs === undefined ? {} : { timeoutMs })`,
    `        AddonApi.getManifest(manifestUrl, { timeoutMs: timeoutMs === undefined ? cinemaManifestTimeoutMs() : timeoutMs })`]
  ]));
