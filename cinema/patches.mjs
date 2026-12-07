@@ -324,7 +324,7 @@ export function isCinemaBrowserRuntimeNet() {
   return Boolean(globalThis.document?.documentElement?.classList?.contains("cinema-web"));
 }
 
-export function cinemaManifestTimeoutMs(fallback = 0) {
+export function cinemaManifestTimeoutMs(fallback = undefined) {
   return isCinemaBrowserRuntimeNet() ? 8000 : fallback;
 }
 
