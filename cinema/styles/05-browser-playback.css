@@ -1,0 +1,6 @@
+/* Browser playback hardening markers (all widths, browser runtime only). */
+.cinema-web .cinema-compat-warn {
+  color: #e8b13a !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
