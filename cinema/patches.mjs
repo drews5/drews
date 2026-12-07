@@ -357,7 +357,13 @@ import { cinemaManifestTimeoutMs, cinemaUsableAddonUrl } from "../../core/networ
       return { status: "error", message: "addon_unreachable_from_browser" };
     }`],
   [`        AddonApi.getManifest(manifestUrl, timeoutMs === undefined ? {} : { timeoutMs })`,
-   `        AddonApi.getManifest(manifestUrl, { timeoutMs: timeoutMs === undefined ? cinemaManifestTimeoutMs() : timeoutMs })`]
+   `        AddonApi.getManifest(manifestUrl, { timeoutMs: timeoutMs === undefined ? cinemaManifestTimeoutMs() : timeoutMs })`],
+  [`    const addons = selectedUrls
+      .map((url) => this.manifestCache.get(this.canonicalizeUrl(url)))
+      .filter(Boolean);`,`    const addons = selectedUrls
+      .filter((url) => cinemaUsableAddonUrl(url))
+      .map((url) => this.manifestCache.get(this.canonicalizeUrl(url)))
+      .filter(Boolean);`]
  ]));
  files.push(await edit(source,'js/ui/screens/player/playerScreenMethods-63-get-source-request-key.js',[
   [playbackImport,playbackImport+'\nimport { cinemaStreamCompatible, CINEMA_COMPAT_WARNING } from "../../../core/util/cinemaBrowserPlayback.js";'],
