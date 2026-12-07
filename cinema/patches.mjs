@@ -331,9 +331,9 @@ export function cinemaManifestTimeoutMs(fallback = undefined) {
 export function cinemaUsableAddonUrl(url) {
   if (!isCinemaBrowserRuntimeNet()) return true;
   try {
-    const host = new URL(String(url)).hostname.toLowerCase();
+    const host = new URL(String(url)).hostname.toLowerCase().replace(/^\[|\]$/g, "");
     if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".local")) {
-      const pageHost = String(globalThis.location?.hostname || "").toLowerCase();
+      const pageHost = String(globalThis.location?.hostname || "").toLowerCase().replace(/^\[|\]$/g, "");
       return pageHost === "localhost" || pageHost === "127.0.0.1" || pageHost === "::1";
     }
   } catch (_) {}
