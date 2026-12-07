@@ -164,7 +164,163 @@ globalThis.matchMedia?.("(max-width: 760px)")?.addEventListener?.("change", () =
   ['if (remaining <= 0) {\n          this.setStatus','if (remaining <= 0) {\n          this.clearQr();\n          this.setStatus']
  ]));
 
- // Hosted browser builds update on deployment; the TV installer prompt does not apply.
+ // Browser playback hardening. TVs keep the untouched upstream behavior.
+ // 1) Flag streams whose container/codec browsers generally cannot decode.
+ // 2) When a stream fails at startup, advance to the next playable source
+ //    instead of leaving the user on a dead player.
+ // 3) Debrid proxies answer uncached torrents with a short "downloading"
+ //    placeholder clip; detect it and advance instead of playing 30s of it.
+ await writeFile(join(source,'js/core/util/cinemaBrowserPlayback.js'),`// Cinema browser-only playback helpers. Not part of upstream Nuvio.
+
+export function isCinemaBrowserRuntime() {
+  return Boolean(globalThis.document?.documentElement?.classList?.contains("cinema-web"));
+}
+
+let cachedCaps = null;
+export function cinemaBrowserCaps() {
+  if (cachedCaps) return cachedCaps;
+  const video = document.createElement("video");
+  const probe = (mime) => {
+    try { return video.canPlayType(mime) !== ""; } catch { return false; }
+  };
+  cachedCaps = {
+    hevc: probe('video/mp4; codecs="hvc1.1.6.L93.90"') || probe('video/mp4; codecs="hev1.1.6.L93.90"'),
+    av1: probe('video/mp4; codecs="av01.0.08M.08"'),
+    matroska: probe("video/x-matroska"),
+    mpegts: probe("video/mp2t")
+  };
+  return cachedCaps;
+}
+
+// Conservative: only flag a stream when its release text positively indicates
+// a format browsers cannot decode. Unknown formats stay playable.
+export function cinemaStreamTextCompatible(text) {
+  if (!isCinemaBrowserRuntime()) return true;
+  const lower = String(text || "").toLowerCase();
+  if (!lower.trim()) return true;
+  const caps = cinemaBrowserCaps();
+  const tokens = lower.split(/[\\s.\\-_+|[\\]()]+/).filter(Boolean);
+  const has = (...names) => names.some((name) => tokens.includes(name));
+  if (/\\.mkv(\\b|$)/.test(lower) && !caps.matroska) return false;
+  if (/\\.(ts|m2ts)(\\b|$)/.test(lower) && !caps.mpegts) return false;
+  if (/\\.(avi|wmv)(\\b|$)/.test(lower)) return false;
+  if (has("hevc", "h265", "x265") && !caps.hevc) return false;
+  if (has("av1") && !caps.av1) return false;
+  return true;
+}
+
+export function cinemaStreamCompatible(stream) {
+  if (!stream) return true;
+  const hints = stream.behaviorHints || stream.raw?.behaviorHints || {};
+  const text = [
+    stream.name, stream.title, stream.headline, stream.description, stream.label,
+    hints.filename, hints.output, stream.raw?.filename, stream.raw?.title, stream.raw?.name
+  ].filter(Boolean).join(" ");
+  return cinemaStreamTextCompatible(text);
+}
+
+// Next un-failed candidate after the current one, browser-compatible first.
+export function cinemaPickNextStreamCandidate(screen) {
+  const list = Array.isArray(screen.streamCandidates) ? screen.streamCandidates : [];
+  if (!list.length) return null;
+  const failedIds = screen.failedPlaybackStreamIds || new Set();
+  const failedUrls = screen.failedPlaybackUrls || new Set();
+  const fresh = list.filter((candidate) =>
+    !failedIds.has(String(candidate?.id || "").trim()) &&
+    !failedUrls.has(String(candidate?.url || "").trim())
+  );
+  if (!fresh.length) return null;
+  const currentId = String(screen.getCurrentStreamCandidate?.()?.id || "").trim();
+  const currentPos = fresh.findIndex((candidate) => String(candidate?.id || "").trim() === currentId);
+  const ordered = currentPos >= 0 ? [...fresh.slice(currentPos + 1), ...fresh.slice(0, currentPos + 1)] : fresh;
+  return ordered.find((candidate) => cinemaStreamCompatible(candidate)) || ordered[0];
+}
+
+// Debrid proxies (Comet/Meteor etc.) redirect uncached torrents to a short
+// status clip instead of the movie.
+export function cinemaIsDebridPlaceholder(src, durationSeconds) {
+  const url = String(src || "").toLowerCase();
+  if (url.includes("/status/video/") || url.includes("downloading.mp4")) return true;
+  const duration = Number(durationSeconds || 0);
+  return duration > 0 && duration <= 45 && /download|preparing|placeholder/.test(url);
+}
+
+export const CINEMA_COMPAT_WARNING = "\\u26a0 May not play in this browser";
+`);
+
+ const playbackImport='import * as internals from "./playerScreenContext.js";';
+ const playbackHelpers=playbackImport+'\nimport {\n  cinemaIsDebridPlaceholder,\n  cinemaPickNextStreamCandidate,\n  isCinemaBrowserRuntime\n} from "../../../core/util/cinemaBrowserPlayback.js";';
+ files.push(await edit(source,'js/ui/screens/player/playerVideoEventHandlers.js',[
+  [playbackImport,playbackHelpers],
+  [`      this.markPlaybackSourceFailed(this.activePlaybackUrl);
+      const startupErrorMessage = this.getStartupErrorMessage(mediaErrorCode, playbackErrorDetail, currentSourceCandidate);`,
+   `      this.markPlaybackSourceFailed(this.activePlaybackUrl);
+      if (isCinemaBrowserRuntime()) {
+        const nextCandidate = cinemaPickNextStreamCandidate(this);
+        if (nextCandidate) {
+          const nextIndex = this.streamCandidates.indexOf(nextCandidate);
+          if (nextIndex >= 0) this.currentStreamIndex = nextIndex;
+          this.lastPlaybackErrorAt = 0;
+          this.loadingVisible = true;
+          this.paused = false;
+          this.sourcesError = null;
+          this.updateLoadingVisibility();
+          console.warn("Cinema: playback failed at startup; trying next source", {
+            from: this.activePlaybackUrl,
+            mediaErrorCode,
+            next: nextCandidate?.url || nextCandidate?.name || ""
+          });
+          void this.playStreamCandidate(nextCandidate, {});
+          return;
+        }
+      }
+      const startupErrorMessage = this.getStartupErrorMessage(mediaErrorCode, playbackErrorDetail, currentSourceCandidate);`]
+ ]));
+ files.push(await edit(source,'js/ui/screens/player/playerVideoLifecycleHandlers.js',[
+  [playbackImport,playbackHelpers],
+  [`  const onLoadedMetadata = () => {
+    if (this.isStartupErrorVisible()) {
+      return;
+    }`,
+   `  const onLoadedMetadata = () => {
+    if (this.isStartupErrorVisible()) {
+      return;
+    }
+    if (isCinemaBrowserRuntime() &&
+      cinemaIsDebridPlaceholder(video?.currentSrc || video?.src || this.activePlaybackUrl, video?.duration)) {
+      console.warn("Cinema: debrid stream is still downloading; trying next source", {
+        url: this.activePlaybackUrl
+      });
+      this.markPlaybackSourceFailed?.(this.activePlaybackUrl);
+      const nextCandidate = cinemaPickNextStreamCandidate(this);
+      if (nextCandidate) {
+        const nextIndex = this.streamCandidates.indexOf(nextCandidate);
+        if (nextIndex >= 0) this.currentStreamIndex = nextIndex;
+        void this.playStreamCandidate(nextCandidate, {});
+      } else {
+        this.showStartupError?.(
+          "This stream is still downloading on your debrid service. Try again in a few minutes or choose another source.",
+          { reason: "debrid-placeholder", streamCandidate: this.getCurrentStreamCandidate?.() }
+        );
+      }
+      return;
+    }`]
+ ]));
+ files.push(await edit(source,'js/ui/screens/stream/streamScreenMethods-08-build-web-os-native-player-launch-parameters.js',[
+  ['import * as internals from "./streamScreen.js";','import * as internals from "./streamScreen.js";\nimport { cinemaStreamCompatible, CINEMA_COMPAT_WARNING } from "../../../core/util/cinemaBrowserPlayback.js";'],
+  ['      const descriptionLines = getStreamDescriptionLines(stream);',`      const descriptionLines = getStreamDescriptionLines(stream);
+      const cinemaCompatWarn = cinemaStreamCompatible(stream)
+        ? ""
+        : \`<div class="stream-route-card-line secondary cinema-compat-warn">\${escapeHtml(CINEMA_COMPAT_WARNING)}</div>\`;`],
+  ['${escapeHtml(line).replace(/([._-])(?=\\S)/g, "$1<wbr>")}</div>`).join("")}',
+   '${escapeHtml(line).replace(/([._-])(?=\\S)/g, "$1<wbr>")}</div>`).join("")}\n                ${cinemaCompatWarn}']
+ ]));
+ files.push(await edit(source,'js/ui/screens/player/playerScreenMethods-63-get-source-request-key.js',[
+  [playbackImport,playbackImport+'\nimport { cinemaStreamCompatible, CINEMA_COMPAT_WARNING } from "../../../core/util/cinemaBrowserPlayback.js";'],
+  [`<div class="player-source-desc" dir="\${contentTextDirection(sourceDescription)}">\${escapeHtml(sourceDescription)}</div>`,
+   `<div class="player-source-desc" dir="\${contentTextDirection(sourceDescription)}">\${escapeHtml(sourceDescription)}</div>
+                      \${cinemaStreamCompatible(stream) ? "" : \`<div class="player-source-desc cinema-compat-warn">\${escapeHtml(CINEMA_COMPAT_WARNING)}</div>\`}`]
+ ]));
  files.push(await edit(source,'js/app.js',[
   ['async function checkForAppUpdateOnStartup() {','async function checkForAppUpdateOnStartup() {\n  if (!Platform.isTizen() && !Platform.isWebOS()) return;'],
   // The add-on manager page bootstraps separately and otherwise renders raw string keys.
