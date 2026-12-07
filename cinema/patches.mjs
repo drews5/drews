@@ -315,6 +315,44 @@ export const CINEMA_COMPAT_WARNING = "\\u26a0 May not play in this browser";
   ['${escapeHtml(line).replace(/([._-])(?=\\S)/g, "$1<wbr>")}</div>`).join("")}',
    '${escapeHtml(line).replace(/([._-])(?=\\S)/g, "$1<wbr>")}</div>`).join("")}\n                ${cinemaCompatWarn}']
  ]));
+ // A dead/private addon endpoint must not stall every catalog, search and
+ // stream load: getInstalledAddons awaits all manifests. Give browser fetches
+ // a timeout and drop loopback-only addon URLs when the app itself is hosted.
+ await writeFile(join(source,'js/core/network/cinemaBrowserNet.js'),`// Cinema browser-only network guards. Not part of upstream Nuvio.
+
+export function isCinemaBrowserRuntimeNet() {
+  return Boolean(globalThis.document?.documentElement?.classList?.contains("cinema-web"));
+}
+
+export function cinemaManifestTimeoutMs(fallback = 0) {
+  return isCinemaBrowserRuntimeNet() ? 8000 : fallback;
+}
+
+export function cinemaUsableAddonUrl(url) {
+  if (!isCinemaBrowserRuntimeNet()) return true;
+  try {
+    const host = new URL(String(url)).hostname.toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".local")) {
+      const pageHost = String(globalThis.location?.hostname || "").toLowerCase();
+      return pageHost === "localhost" || pageHost === "127.0.0.1" || pageHost === "::1";
+    }
+  } catch (_) {}
+  return true;
+}
+`);
+ files.push(await edit(source,'js/data/repository/addonRepository.js',[
+  [`import { AddonApi } from "../remote/api/addonApi.js";`,
+   `import { AddonApi } from "../remote/api/addonApi.js";
+import { cinemaManifestTimeoutMs, cinemaUsableAddonUrl } from "../../core/network/cinemaBrowserNet.js";`],
+  [`      DEFAULT_ADDON_URLS
+    );
+  }`,
+   `      DEFAULT_ADDON_URLS
+    ).filter((url) => cinemaUsableAddonUrl(url));
+  }`],
+  [`        AddonApi.getManifest(manifestUrl, timeoutMs === undefined ? {} : { timeoutMs })`,
+   `        AddonApi.getManifest(manifestUrl, { timeoutMs: timeoutMs === undefined ? cinemaManifestTimeoutMs() : timeoutMs })`]
+ ]));
  files.push(await edit(source,'js/ui/screens/player/playerScreenMethods-63-get-source-request-key.js',[
   [playbackImport,playbackImport+'\nimport { cinemaStreamCompatible, CINEMA_COMPAT_WARNING } from "../../../core/util/cinemaBrowserPlayback.js";'],
   [`<div class="player-source-desc" dir="\${contentTextDirection(sourceDescription)}">\${escapeHtml(sourceDescription)}</div>`,
