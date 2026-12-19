@@ -43,11 +43,10 @@ function render(){
   if(!sent&&phase!=='error')return show('Waiting for a photo')
   if(phase==='answer')return show(text,true)
   if(phase==='error')return show(text.replace(/wave again\./i,'Take another photo.'))
-  if(ms>285000)return show('Processing stopped. Try again.')
+  if(ms>46000)return show('Processing stopped. Try again.')
   if(ms<650)return show('Photo taken')
   const time=(Math.max(0,ms)/1000).toFixed(1)+' s'
-  if(phase==='stream')return show(text,true,false,'Writing… '+time)
-  const label=phase==='retry'?(state.reason===503?'Gemini busy. Retrying':'Retrying Gemini')+' ('+state.attempt+'/3)':phase==='thinking'?'Thinking…':ms>8000?'Waiting for Gemini':'Sent to Gemini'
+  const label=ms<4000?'Reading photo…':ms<10500?'Working on the answer…':'Still working…'
   show(label,false,false,time)
 }
 async function poll(){
@@ -134,8 +133,8 @@ async function submit(reuse){
     $('label').textContent='Processing…'
     while(state.id===id&&!['answer','error'].includes(state.phase)){
       const ms=Date.now()-started
-      if(ms>289000)throw Error('Processing stopped. Try again.')
-      const label=state.phase==='retry'?'Retrying Gemini ('+state.attempt+'/3)':state.phase==='stream'?'Writing answer':state.phase==='thinking'?'Thinking…':'Waiting for Gemini'
+      if(ms>48000)throw Error('Processing stopped. Try again.')
+      const label=ms<4000?'Reading photo':'Working on the answer'
       show(label+' · '+Math.floor(ms/1000)+' s')
       await wait(1200)
       try{state=await call('read')}catch{show('Reconnecting…');await wait(1800)}
