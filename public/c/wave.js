@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), video=document.querySelector('video')
 const api='https://drews-click-camera.vercel.app/api/state'
 let sender,key=localStorage.waveKey,stream,detector,busy=false,facing='environment',lock
-let state={},offset=0,scale=Number(localStorage.waveScale)||1
+let lastRead,state={},offset=0,scale=Number(localStorage.waveScale)||1
 function size(d){
   scale=Math.max(.75,Math.min(2.5,scale+d))
   localStorage.waveScale=scale
@@ -21,7 +21,7 @@ document.addEventListener('visibilitychange',awake)
 async function call(action,body={}){
   const t=Date.now()
   const r=await fetch(api,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-    body:JSON.stringify({action,...body}),signal:AbortSignal.timeout(action==='photo'?110000:6500)})
+    body:JSON.stringify({action,...body}),signal:AbortSignal.timeout(action==='photo'?125000:6500)})
   if(r.status===401){delete localStorage.waveKey;key='';throw Error('Check your access code.')}
   if(!r.ok)throw Error('Connection lost. Try again.')
   const s=await r.json()
@@ -33,7 +33,8 @@ function show(text,reading=false,count=false,time=''){
     $('message').textContent=text
     $('stage').classList.toggle('reading',reading)
     $('message').classList.toggle('count',count)
-    if(!sender)window.scrollTo(0,0)
+    if(!sender&&(!reading||lastRead!==state.id))window.scrollTo(0,0)
+    lastRead=reading?state.id:null
   }
   $('timer').textContent=time
 }
@@ -48,7 +49,12 @@ function render(){
     return show('Sending photo',false,false,seconds(elapsed-4000))
   }
   if(now-sent<650)return show('Taking photo')
-  if(phase==='sending')return now-sent>110000?show('Request timed out. Wave again.'):show('Sent to Gemini',false,false,seconds(now-sent))
+  if(['sending','thinking','retry','stream'].includes(phase)){
+    if(now-(state.updated||sent)>85000)return show('Connection timed out. Wave again.')
+    if(phase==='stream')return show(text,true,false,'Writing… '+seconds(now-sent))
+    const label=phase==='retry'?'Retrying Gemini':phase==='thinking'?'Thinking…':now-sent>8000?'Waiting for Gemini':'Sent to Gemini'
+    return show(label,false,false,seconds(now-sent))
+  }
   if(phase==='answer')return show(text,true)
   show(text||'Waiting for a wave')
 }
@@ -155,7 +161,7 @@ async function capture(){
     if(data.length>4000000)data=canvas.toDataURL('image/jpeg',.72).split(',')[1]
     canvas.width=0
     const sent=Date.now()
-    const timer=setInterval(()=>{if(Date.now()-sent>650)show('Sending to Gemini',false,false,seconds(Date.now()-sent))},100)
+    const timer=setInterval(()=>{if(Date.now()-sent>650)show(Date.now()-sent>8000?'Waiting for Gemini':'Sending to Gemini',false,false,seconds(Date.now()-sent))},100)
     try{
       const result=await call('photo',{id,data});pending=false
       show(result.phase==='answer'?'Wave to capture again':result.text||'Wave again')
