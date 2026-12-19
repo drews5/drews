@@ -5,86 +5,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drew’s Christmas wish list · 2026</title>
 <meta name="description" content="Drew’s 2026 Christmas wish list with prices and shopping links.">
-<meta name="theme-color" content="#edf0f2">
+<meta name="theme-color" content="#131921">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://drews.click/list/">
 <link rel="preload" href="/fonts/pixelify-sans.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="list.css">
-<script src="list.js" defer></script>
+<link rel="stylesheet" href="list.css?v=26">
+<script src="list.js?v=26" defer></script>
 </head>
 <body>
-<main>
-<nav><a class="brand" href="/"><svg viewBox="0 0 18 18" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 0h12v2h2v10h-6v2h4v2H2v-2h4v-2H0V2h2zm0 2v8h12V2z"/></svg><span>drews.click</span></a>
-<button type="button" id="copy" hidden><svg width="17" height="17" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m7 13 6-6M6 9l-2 2a4 4 0 0 0 5 6l3-3M14 11l2-2a4 4 0 0 0-5-6L8 6"/></svg><span aria-live="polite">Copy link</span></button></nav>
+<header id="top">
+<a class="logo" href="/" aria-label="Drew’s homepage">drew’s<svg viewBox="0 0 90 16" aria-hidden="true"><path fill="#ff9900" d="M2 1Q35 18 76 3Q79 2 77 5Q40 27 2 3Q0 1 2 1M68 2Q78 -2 84 1Q85 7 79 12L81 4Q80 2 68 2"/></svg></a>
+<div class="occasion"><svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18V6H3zM5 10v11h14V10M12 6v15M12 6C2 6 7-3 12 6c10 0 5-9 0 0Z"/></svg><div>Gift ideas for<br><b>Christmas 2026</b></div></div>
+<form role="search"><select id="category" aria-label="Category"><option>All</option><option>Entertainment</option><option>Home</option><option>Style</option><option>Snacks</option><option>Electronics</option></select><input type="search" placeholder="Search Drew’s list" aria-label="Search Drew’s list" id="query"><button aria-label="Search"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg></button></form>
+<a class="jump" href="#wishlist">Drew Scheid<br><b>Wish List ▾</b></a>
+<button id="copy"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M6 10H3v12h18V10h-3"/></svg><span aria-live="polite">Share list</span></button>
+</header>
+<nav aria-label="Price filters"><button data-tier="all" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg> All gifts</button><button data-tier="low">Under $25</button><button data-tier="mid">$25–49</button><button data-tier="high">$50+</button></nav>
 <input id="manual" hidden readonly aria-label="Wish list link">
-<header><svg class="pic gift" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M4 8V3h2V2h4v2h2v1h1V4h2V2h4v1h1v5h3v6h-2v8H3v-8H1V8z"/><path fill="#d94a48" d="M6 4h3v1h1v2h1v1H6zM17 4h1v4h-5V7h1V6h1V5h2z"/><path fill="#fffdf4" d="M7 6h2v2H7zM16 6h1v2h-2V7h1z"/><path fill="#339470" d="M3 10h18v2H3zM5 14h14v6H5z"/><path fill="#87d3a7" d="M3 10h7v1H3zM5 14h5v5H5zM14 14h5v1h-5z"/><path fill="#d94a48" d="M10 9h4v12h-4z"/><path fill="#ff8171" d="M10 10h1v10h-1z"/></svg><h1>Drew’s wish list</h1><span class="year">Christmas 2026</span></header>
-<div hidden class="tools">
-<div class="budgets" role="group" aria-label="Budget">
-<button aria-pressed="true" data-tier="all">All gifts</button>
-<button aria-pressed="false" data-tier="low">Under $25</button>
-<button aria-pressed="false" data-tier="mid">$25–49</button>
-<button aria-pressed="false" data-tier="high">$50+</button>
-</div>
-<label class="sort" title="Sort gifts">
-<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M5 17V3M1 7l4-4 4 4M15 3v14m-4-4 4 4 4-4"/></svg>
-<select aria-label="Sort gifts"><option value="asc">Price low to high</option><option value="desc">Price high to low</option><option value="name">Name A to Z</option></select>
-</label>
-</div>
+<main><div class="tabs"><strong>Wish List</strong><button id="print">Print list</button></div>
+<div class="layout"><aside><button id="reset"><b>Christmas 2026</b><span>Public</span><br>Drew Scheid</button><h3>Shop by category</h3><div id="categories"></div></aside>
+<section id="wishlist"><h1>Drew’s Christmas Wish List <small>Public</small></h1>
+<div class="byline">By Drew Scheid <span>•</span> Christmas 2026</div>
+<div class="tools"><button id="grid" aria-label="Grid view" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg></button><button id="list" aria-label="List view" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="3" stroke-linecap="butt" d="M2 5h4m2 0h14M2 12h4m2 0h14M2 19h4m2 0h14"/></svg></button><span role="status" id="count">12 items</span>
+<label>Sort by: <select id="sort" aria-label="Sort gifts"><option value="asc">Price: Low to High</option><option value="desc">Price: High to Low</option><option value="name">Name: A to Z</option></select></label></div>
+<div hidden id="empty">No matching gifts. <button>Clear filters</button></div>
 <ol aria-label="Christmas gifts">
-<li id="amc" data-price="0">
+<li data-category="Entertainment" id="amc" data-price="0">
 <div class="row">
-<div class="art" style="--tint:#fce9df"><svg class="pic amc" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M1 5h22v14H1z"/><path fill="#d94a48" d="M2 6h20v12H2z"/><path fill="#b52f43" d="M2 16h20v2H2z"/><path fill="#ff8171" d="M2 6h20v1H2z"/><path fill="#fffdf4" d="M4 10h4v5H4v-3h3v-1H4zM9 10h7v5h-2v-4h-1v4h-1v-4h-1v4H9zM17 10h4v1h-3v3h3v1h-4z"/><path fill="#d94a48" d="M5 13h2v1H5z"/></svg></div>
-<div class="info"><h2>AMC Theatres gift card</h2><small>Physical card · <a target="_blank" rel="noopener noreferrer" href="https://www.amctheatres.com/gift-cards">Digital from AMC</a></small></div>
-<div class="price">Any amount</div>
-<a class="shop action" href="https://www.amazon.com/dp/B00G5NVJHO" target="_blank" rel="noopener noreferrer" aria-label="Amazon for AMC Theatres gift card">Amazon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B00G5NVJHO"><img referrerpolicy="no-referrer" src="https://www.staples-3p.com/s7/is/image/Staples/B1988352-D331-425A-93ABC7076286E42B_sc7?hei=700&amp;wid=700" data-backup="https://i5.walmartimages.com/seo/AMC-Theatres-25-eGift-Card_9a4529f3-746f-4f9e-b8de-d07e138e9a86.fc17b19e62fafe732569e0fbd5d27403.jpeg" alt="AMC Theatres Gift Card"><svg class="pic amc" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M1 5h22v14H1z"/><path fill="#d94a48" d="M2 6h20v12H2z"/><path fill="#b52f43" d="M2 16h20v2H2z"/><path fill="#ff8171" d="M2 6h20v1H2z"/><path fill="#fffdf4" d="M4 10h4v5H4v-3h3v-1H4zM9 10h7v5h-2v-4h-1v4h-1v-4h-1v4H9zM17 10h4v1h-3v3h3v1h-4z"/><path fill="#d94a48" d="M5 13h2v1H5z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B00G5NVJHO">AMC Theatres Gift Card</a></h2><small>Physical card · <a target="_blank" rel="noopener noreferrer" href="https://www.amctheatres.com/gift-cards">Digital from AMC</a></small><div class="price">Any amount</div></div>
+
+<a class="shop action" href="https://www.amazon.com/dp/B00G5NVJHO" target="_blank" rel="noopener noreferrer" aria-label="Amazon for AMC Theatres gift card">View on Amazon</a>
 </div>
 </li>
-<li id="skittles" data-price="4.49">
+<li data-category="Snacks" id="skittles" data-price="4.49">
 <div class="row">
-<div class="art" style="--tint:#fff1d9"><svg class="pic skittles" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M2 4h20v4h-1v8h1v4H2v-4h1V8H2z"/><path fill="#d94a48" d="M3 5h18v2h-1v10h1v2H3v-2h1V7H3z"/><path fill="#b52f43" d="M4 16h16v2H4zM18 7h2v9h-2z"/><path fill="#ff8171" d="M4 6h15v1H4z"/><path fill="#9062ad" d="M5 11h3V9h3V8h4V7h3v4h-3v1h-4v1H8v2H5z"/><path fill="#ffcc63" d="M5 10h3V8h4V7h4v2h-4v1H8v2H5zM16 14h2v2h-2z"/><path fill="#339470" d="M5 13h3v-2h4v2H8v2H5zM14 8h3v2h-3z"/><path fill="#fffdf4" d="M10 9h5v2h-4v1h4v4h-1v1H9v-2h4v-1H9v-4h1z"/></svg></div>
-<div class="info"><h2>Skittles Giants</h2><small>Original fruit · UK sharing bag, 132 g · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=Skittles+Giants+Original+Fruit+UK+132g+-sours">Search Amazon</a></small></div>
-<div class="price">$4.49</div>
-<a class="shop action" href="https://britishpantryco.com/products/skittles-giants-original-flavours-pouch-bag-132g" target="_blank" rel="noopener noreferrer" aria-label="British Pantry for Skittles Giants">British Pantry<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://britishpantryco.com/products/skittles-giants-original-flavours-pouch-bag-132g"><img referrerpolicy="no-referrer" src="https://lecker24.eu/cdn/shop/files/skittles-giants-3x-bigger-132g_lecker24.png?v=1770145978&amp;width=533" data-backup="https://a.allegroimg.com/original/1162b0/2fce3dbd4f7baaf9cd7d558605c5/Skittles-Giants-Vegan-Chewy-Cukierki-owocowe-Pouch-Bag-132g" alt="Skittles Giants Original Fruit Chewy Candy, 132 g"><svg class="pic skittles" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M2 4h20v4h-1v8h1v4H2v-4h1V8H2z"/><path fill="#d94a48" d="M3 5h18v2h-1v10h1v2H3v-2h1V7H3z"/><path fill="#b52f43" d="M4 16h16v2H4zM18 7h2v9h-2z"/><path fill="#ff8171" d="M4 6h15v1H4z"/><path fill="#9062ad" d="M5 11h3V9h3V8h4V7h3v4h-3v1h-4v1H8v2H5z"/><path fill="#ffcc63" d="M5 10h3V8h4V7h4v2h-4v1H8v2H5zM16 14h2v2h-2z"/><path fill="#339470" d="M5 13h3v-2h4v2H8v2H5zM14 8h3v2h-3z"/><path fill="#fffdf4" d="M10 9h5v2h-4v1h4v4h-1v1H9v-2h4v-1H9v-4h1z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://britishpantryco.com/products/skittles-giants-original-flavours-pouch-bag-132g">Skittles Giants Original Fruit Chewy Candy, 132 g</a></h2><small>Original fruit · UK sharing bag, 132 g · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=Skittles+Giants+Original+Fruit+UK+132g+-sours">Search Amazon</a></small><div class="price">$4.49</div></div>
+
+<a class="shop action" href="https://britishpantryco.com/products/skittles-giants-original-flavours-pouch-bag-132g" target="_blank" rel="noopener noreferrer" aria-label="British Pantry for Skittles Giants">View on British Pantry</a>
 </div>
 </li>
-<li id="poster" data-price="9.99">
+<li data-category="Entertainment" id="poster" data-price="9.99">
 <div class="row">
-<div class="art" style="--tint:#fae7e4"><svg class="pic poster" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M4 1h16v22H4z"/><path fill="#fffdf4" d="M5 2h14v20H5z"/><path fill="#b52f43" d="M6 3h12v13H6z"/><path fill="#d94a48" d="M7 4h10v6H7z"/><path fill="#ffcc63" d="M10 5h4v1h1v3h-1v1h-4V9H9V6h1z"/><path fill="#253749" d="M6 11h2v1h2v-1h4v1h2v-1h2v5H6z"/><path fill="#fffdf4" d="M10 11h4v1h-1v1h-2v-1h-1z"/><path fill="#b52f43" d="M7 17h10v2H7z"/><path fill="#92a5b8" d="M9 20h6v1H9z"/></svg></div>
-<div class="info"><h2>Dead Poets Society poster</h2><small>1989 movie poster · 11 × 17 in, unframed · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=Dead+Poets+Society+1989+movie+poster+11x17+unframed">Search Amazon</a></small></div>
-<div class="price">$9.99</div>
-<a class="shop action" href="https://www.moviepostershop.com/dead-poets-society-movie-poster-1989" target="_blank" rel="noopener noreferrer" aria-label="Poster Shop for Dead Poets Society poster">Poster Shop<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.moviepostershop.com/dead-poets-society-movie-poster-1989"><img referrerpolicy="no-referrer" src="https://image.tmdb.org/t/p/w342/qMByJcp4lH8LY0TvLSpQt7trWOl.jpg" data-backup="" alt="Dead Poets Society (1989) Movie Poster, 11 × 17 in"><svg class="pic poster" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M4 1h16v22H4z"/><path fill="#fffdf4" d="M5 2h14v20H5z"/><path fill="#b52f43" d="M6 3h12v13H6z"/><path fill="#d94a48" d="M7 4h10v6H7z"/><path fill="#ffcc63" d="M10 5h4v1h1v3h-1v1h-4V9H9V6h1z"/><path fill="#253749" d="M6 11h2v1h2v-1h4v1h2v-1h2v5H6z"/><path fill="#fffdf4" d="M10 11h4v1h-1v1h-2v-1h-1z"/><path fill="#b52f43" d="M7 17h10v2H7z"/><path fill="#92a5b8" d="M9 20h6v1H9z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.moviepostershop.com/dead-poets-society-movie-poster-1989">Dead Poets Society (1989) Movie Poster, 11 × 17 in</a></h2><small>1989 movie poster · 11 × 17 in, unframed · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=Dead+Poets+Society+1989+movie+poster+11x17+unframed">Search Amazon</a></small><div class="price">$9.99</div></div>
+
+<a class="shop action" href="https://www.moviepostershop.com/dead-poets-society-movie-poster-1989" target="_blank" rel="noopener noreferrer" aria-label="Poster Shop for Dead Poets Society poster">View on Poster Shop</a>
 </div>
 </li>
-<li id="clips" data-price="11.56">
+<li data-category="Home" id="clips" data-price="11.56">
 <div class="row">
-<div class="art" style="--tint:#e1f2eb"><svg class="pic clips" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M2 5h20v16H2z"/><path fill="#fffdf4" d="M3 6h18v14H3z"/><path fill="#a4daf3" d="M4 7h16v10H4z"/><path fill="#ffcc63" d="M16 8h3v3h-3z"/><path fill="#339470" d="M4 14h2v-2h2v-2h2v2h2v2h3v-1h2v1h3v3H4z"/><path fill="#87d3a7" d="M4 16h5v-2h3v-1h3v2h2v2H4z"/><path fill="#253749" d="M9 1h6v8H9z"/><path fill="#dc8b38" d="M10 2h4v6h-4z"/><path fill="#ffcc63" d="M10 2h2v6h-2z"/><path fill="#253749" d="M10 4h4v1h-4z"/></svg></div>
-<div class="info"><h2>Removable photo clips</h2><small>3M Command spring clips · 8-pack · <a target="_blank" rel="noopener noreferrer" href="https://www.officedepot.com/a/products/394851/3M-Command-General-Purpose-Removable-Plastic/">Office Depot</a></small></div>
-<div class="price">$11.56</div>
-<a class="shop action" href="https://www.amazon.com/dp/B00KIO7HG8" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Removable photo clips">Amazon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B00KIO7HG8"><img referrerpolicy="no-referrer" src="https://i5.walmartimages.com/seo/Command-Quartz-Spring-Clips-Small-8-Wall-Clips_5ca2e0dc-8c36-44d9-a7d8-6ad3c6fd741e.5a1a419a43250f74448b728e9c02b02a.jpeg?odnBg=FFFFFF&amp;odnHeight=768&amp;odnWidth=768" data-backup="https://images-na.ssl-images-amazon.com/images/I/71Lmaoz5GdL._AC_SL1500_.jpg" alt="Command Removable Spring Clips, 8 Pack"><svg class="pic clips" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M2 5h20v16H2z"/><path fill="#fffdf4" d="M3 6h18v14H3z"/><path fill="#a4daf3" d="M4 7h16v10H4z"/><path fill="#ffcc63" d="M16 8h3v3h-3z"/><path fill="#339470" d="M4 14h2v-2h2v-2h2v2h2v2h3v-1h2v1h3v3H4z"/><path fill="#87d3a7" d="M4 16h5v-2h3v-1h3v2h2v2H4z"/><path fill="#253749" d="M9 1h6v8H9z"/><path fill="#dc8b38" d="M10 2h4v6h-4z"/><path fill="#ffcc63" d="M10 2h2v6h-2z"/><path fill="#253749" d="M10 4h4v1h-4z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B00KIO7HG8">Command Removable Spring Clips, 8 Pack</a></h2><small>3M Command spring clips · 8-pack · <a target="_blank" rel="noopener noreferrer" href="https://www.officedepot.com/a/products/394851/3M-Command-General-Purpose-Removable-Plastic/">Office Depot</a></small><div class="price">$11.56</div></div>
+
+<a class="shop action" href="https://www.amazon.com/dp/B00KIO7HG8" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Removable photo clips">View on Amazon</a>
 </div>
 </li>
-<li id="socks" data-price="24">
+<li data-category="Style" id="socks" data-price="24">
 <div class="row">
-<div class="art" style="--tint:#eaf0f7"><svg class="pic socks" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M10 2h10v13h-2v2h-2v2h-2v2h-2v1H6v-1H4v-2H3v-4h2v-2h2v-2h3z"/><path fill="#375875" d="M11 3h8v11h-2v2h-2v2h-2v2h-2v1H7v-1H5v-2H4v-2h2v-2h2v-2h3z"/><path fill="#162336" d="M11 3h8v3h-8zM15 11h4v3h-2v2h-3v-4h1zM4 16h3v1h2v4H7v-1H5v-2H4z"/><path fill="#d6e2ea" d="M11 6h8v1h-8zM11 8h8v1h-8z"/></svg></div>
-<div class="info"><h2>Merino crew socks</h2><small>Darn Tough The Standard · Black, no cushion · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B01GUELZ3A">Light cushion on Amazon</a></small></div>
-<div class="price">$24</div>
-<a class="shop action" href="https://darntough.com/products/mens-merino-wool-the-standard-crew-no-cushion-lightweight-lifestyle-socks" target="_blank" rel="noopener noreferrer" aria-label="Darn Tough for Merino crew socks">Darn Tough<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://darntough.com/products/mens-merino-wool-the-standard-crew-no-cushion-lightweight-lifestyle-socks"><img referrerpolicy="no-referrer" src="https://lennyshoe.com/cdn/shop/files/darn-tough-vermont-mens-the-standard-crew-no-cushion-lightweight-lifestyle-sock-black-2488644.jpg?v=1754599487" data-backup="https://darntough.com/cdn/shop/products/1657_Black_Model_1800x1800.png?v=1773673585" alt="Darn Tough Men’s The Standard Merino Wool Crew Socks"><svg class="pic socks" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M10 2h10v13h-2v2h-2v2h-2v2h-2v1H6v-1H4v-2H3v-4h2v-2h2v-2h3z"/><path fill="#375875" d="M11 3h8v11h-2v2h-2v2h-2v2h-2v1H7v-1H5v-2H4v-2h2v-2h2v-2h3z"/><path fill="#162336" d="M11 3h8v3h-8zM15 11h4v3h-2v2h-3v-4h1zM4 16h3v1h2v4H7v-1H5v-2H4z"/><path fill="#d6e2ea" d="M11 6h8v1h-8zM11 8h8v1h-8z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://darntough.com/products/mens-merino-wool-the-standard-crew-no-cushion-lightweight-lifestyle-socks">Darn Tough Men’s The Standard Merino Wool Crew Socks</a></h2><small>Darn Tough The Standard · Black, no cushion · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B01GUELZ3A">Light cushion on Amazon</a></small><div class="price">$24</div></div>
+
+<a class="shop action" href="https://darntough.com/products/mens-merino-wool-the-standard-crew-no-cushion-lightweight-lifestyle-socks" target="_blank" rel="noopener noreferrer" aria-label="Darn Tough for Merino crew socks">View on Darn Tough</a>
 </div>
 </li>
-<li id="kraken" data-price="34.99">
+<li data-category="Entertainment" id="kraken" data-price="34.99">
 <div class="row">
-<div class="art" style="--tint:#def2f1"><svg class="pic kraken" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M3 2h16v2h2v18H4v-1H3z"/><path fill="#375875" d="M4 3h14v17H4z"/><path fill="#5393c7" d="M19 5h1v16h-1z"/><path fill="#ffcc63" d="M6 5h10v1H6zM8 7h6v1H8z"/><path fill="#339470" d="M4 16h14v4H4z"/><path fill="#87d3a7" d="M5 14h2v2h1v-5h2V9h4v2h1v5h1v-2h1v4h-3v-2h-2v3h-2v-3H9v2H6v-1H5z"/><path fill="#253749" d="M9 12h2v2H9zM13 12h2v2h-2z"/></svg></div>
-<div class="info"><h2>Feed the Kraken</h2><small>Essential Edition · 5–11 players · <a target="_blank" rel="noopener noreferrer" href="https://www.cardhaus.com/feed-the-kraken-essential-edition/">Cardhaus</a></small></div>
-<div class="price">$34.99</div>
-<a class="shop action" href="https://www.amazon.com/dp/B0F5X5YC2F" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Feed the Kraken">Amazon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B0F5X5YC2F"><img referrerpolicy="no-referrer" src="https://gongaii.com/cdn/shop/files/eb2687a5ef4159b18696096ac05d3cce2bda8013fe61a7e938599142184e3e50.jpg?v=1775584746&amp;width=440" data-backup="https://cdn11.bigcommerce.com/s-ua4dd/images/stencil/original/products/318784/437214/Copy_of_Website_Image_Template9999-1496__50823.1755789396.png" alt="Feed the Kraken Board Game, Essential Edition"><svg class="pic kraken" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M3 2h16v2h2v18H4v-1H3z"/><path fill="#375875" d="M4 3h14v17H4z"/><path fill="#5393c7" d="M19 5h1v16h-1z"/><path fill="#ffcc63" d="M6 5h10v1H6zM8 7h6v1H8z"/><path fill="#339470" d="M4 16h14v4H4z"/><path fill="#87d3a7" d="M5 14h2v2h1v-5h2V9h4v2h1v5h1v-2h1v4h-3v-2h-2v3h-2v-3H9v2H6v-1H5z"/><path fill="#253749" d="M9 12h2v2H9zM13 12h2v2h-2z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B0F5X5YC2F">Feed the Kraken Board Game, Essential Edition</a></h2><small>Essential Edition · 5–11 players · <a target="_blank" rel="noopener noreferrer" href="https://www.cardhaus.com/feed-the-kraken-essential-edition/">Cardhaus</a></small><div class="price">$34.99</div></div>
+
+<a class="shop action" href="https://www.amazon.com/dp/B0F5X5YC2F" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Feed the Kraken">View on Amazon</a>
 </div>
 </li>
-<li id="cables" data-price="45">
+<li data-category="Electronics" id="cables" data-price="45">
 <div class="row">
-<div class="art" style="--tint:#efebf9"><svg class="pic cables" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M2 6h2V4h16v2h2v13H2z"/><path fill="#92a5b8" d="M3 7h18v10H3z"/><path fill="#375875" d="M4 6h16v1H4zM3 15h18v2H3z"/><path fill="#253749" d="M4 8h4v4H4zM10 8h4v4h-4zM16 8h4v4h-4z"/><path fill="#fffdf4" d="M5 7h2v2H5zM5 11h2v4H5z"/><path fill="#ffcc63" d="M11 7h2v2h-2zM11 11h2v4h-2z"/><path fill="#ff8171" d="M17 7h2v2h-2zM17 11h2v4h-2z"/><path fill="#a4daf3" d="M5 16h3v1H5zM10 16h3v1h-3zM15 16h3v1h-3z"/></svg></div>
-<div class="info"><h2>Charging cables & case</h2><small>Separate 3 ft cords · USB-A, USB-C, Micro-USB and Lightning</small></div>
-<div class="price">~$45</div>
-<details class="action"><summary aria-controls="parts" aria-label="5 links for cables and case">5 links<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary></details>
+<div class="art"><img referrerpolicy="no-referrer" src="https://au.bagsmart.com/cdn/shop/files/compact-travel-electronics-organizer-in-Pink.webp?v=1758525053" data-backup="https://de.bagsmart.com/cdn/shop/files/bubble-dual-layer-mesh-pocket-tech-organizer-Pink_900x.webp?v=1762252785" alt="Charging Cables &amp; BAGSMART Travel Organizer"><svg class="pic cables" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M2 6h2V4h16v2h2v13H2z"/><path fill="#92a5b8" d="M3 7h18v10H3z"/><path fill="#375875" d="M4 6h16v1H4zM3 15h18v2H3z"/><path fill="#253749" d="M4 8h4v4H4zM10 8h4v4h-4zM16 8h4v4h-4z"/><path fill="#fffdf4" d="M5 7h2v2H5zM5 11h2v4H5z"/><path fill="#ffcc63" d="M11 7h2v2h-2zM11 11h2v4h-2z"/><path fill="#ff8171" d="M17 7h2v2h-2zM17 11h2v4h-2z"/><path fill="#a4daf3" d="M5 16h3v1H5zM10 16h3v1h-3zM15 16h3v1h-3z"/></svg></div>
+<div class="info"><h2>Charging Cables &amp; BAGSMART Travel Organizer</h2><small>Separate 3 ft cords · USB-A, USB-C, Micro-USB and Lightning</small><div class="price">~$45</div></div>
+
+<details class="action"><summary aria-controls="parts" aria-label="5 links for cables and case">View 5 items<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></summary></details>
 </div>
 <div class="more" id="parts"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B0DG4LPKTR">BAGSMART zip case · Pink<span>Amazon <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B01GGKYKQM">USB-A to USB-C<span>Amazon <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>
@@ -92,48 +91,44 @@
 <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B07Q5ZSQ56">USB-A to Lightning<span>Amazon <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B0BPC6TTNX">USB-C to USB-C · 2-pack<span>Amazon <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a></div>
 </li>
-<li id="watch" data-price="48">
+<li data-category="Style" id="watch" data-price="48">
 <div class="row">
-<div class="art" style="--tint:#e7eff7"><svg class="pic watch" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M8 1h8v5h2v2h1v3h2v3h-2v2h-1v2h-2v5H8v-5H6v-2H5V8h1V6h2z"/><path fill="#92a5b8" d="M9 2h6v20H9z"/><path fill="#d6e2ea" d="M11 2h2v20h-2z"/><path fill="#253749" d="M9 3h6v1H9zM9 20h6v1H9zM8 5h8v14H8z"/><path fill="#d6e2ea" d="M8 7h1V6h6v1h2v2h1v6h-1v2h-2v1H9v-1H7v-2H6V9h1V7z"/><path fill="#162336" d="M9 8h1V7h4v1h2v2h1v4h-1v2h-2v1h-4v-1H8v-2H7v-4h1V8z"/><path fill="#fffdf4" d="M9 10h1v1h2v1h-2v-1H9zM12 11h1v-1h1V9h1v2h-1v1h-1v1h-2v-1h1z"/><path fill="#ffcc63" d="M11 12h2v1h-2z"/></svg></div>
-<div class="info"><h2>Casio dress watch</h2><small>MTP-1302D-1A1 · Black dial, silver metal band</small></div>
-<div class="price">$48</div>
-<a class="shop action" href="https://www.amazon.com/dp/B003DZ7UHK" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Casio dress watch">Amazon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B003DZ7UHK"><img referrerpolicy="no-referrer" src="https://i.ebayimg.com/images/g/YKkAAOSwZgdktjOt/s-l500.jpg" data-backup="https://jo-cell.com/cdn/shop/files/7DE388A1-7AAB-4D25-9BC4-F3E9C2055CF0_800x_16d8498b-aa6a-488a-987d-2d7e04008269.webp?v=1750844642&amp;width=564" alt="Casio MTP-1302D-1A1 Stainless Steel Dress Watch"><svg class="pic watch" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M8 1h8v5h2v2h1v3h2v3h-2v2h-1v2h-2v5H8v-5H6v-2H5V8h1V6h2z"/><path fill="#92a5b8" d="M9 2h6v20H9z"/><path fill="#d6e2ea" d="M11 2h2v20h-2z"/><path fill="#253749" d="M9 3h6v1H9zM9 20h6v1H9zM8 5h8v14H8z"/><path fill="#d6e2ea" d="M8 7h1V6h6v1h2v2h1v6h-1v2h-2v1H9v-1H7v-2H6V9h1V7z"/><path fill="#162336" d="M9 8h1V7h4v1h2v2h1v4h-1v2h-2v1h-4v-1H8v-2H7v-4h1V8z"/><path fill="#fffdf4" d="M9 10h1v1h2v1h-2v-1H9zM12 11h1v-1h1V9h1v2h-1v1h-1v1h-2v-1h1z"/><path fill="#ffcc63" d="M11 12h2v1h-2z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B003DZ7UHK">Casio MTP-1302D-1A1 Stainless Steel Dress Watch</a></h2><small>MTP-1302D-1A1 · Black dial, silver metal band</small><div class="price">$48</div></div>
+
+<a class="shop action" href="https://www.amazon.com/dp/B003DZ7UHK" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Casio dress watch">View on Amazon</a>
 </div>
 </li>
-<li id="vinyl" data-price="57.18">
+<li data-category="Electronics" id="vinyl" data-price="57.18">
 <div class="row">
-<div class="art" style="--tint:#f8eadc"><svg class="pic vinyl" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M1 4h22v16H1z"/><path fill="#92a5b8" d="M2 5h20v13H2z"/><path fill="#d6e2ea" d="M2 5h20v1H2z"/><path fill="#253749" d="M7 5h6v1h2v2h1v7h-1v1h-2v1H7v-1H5v-1H4V8h1V6h2z"/><path fill="#162336" d="M8 6h4v1h2v2h1v4h-1v2h-2v1H8v-1H6v-2H5V9h1V7h2z"/><path fill="#375875" d="M6 9h2V7h2v1H8v2H6zM12 12h2v1h-1v1h-1v1h-2v-1h2z"/><path fill="#d94a48" d="M8 9h4v4H8z"/><path fill="#fffdf4" d="M9 10h2v2H9z"/><path fill="#253749" d="M18 7h3v3h-1v4h-2v2h-2v-2h2v-1h1v-3h-1z"/><path fill="#ffcc63" d="M19 8h1v1h-1z"/></svg></div>
-<div class="info"><h2>Bluetooth turntable</h2><small>Victrola Journey+ · Black, Bluetooth in and out · <a target="_blank" rel="noopener noreferrer" href="https://www.homedepot.com/p/314821875">Home Depot</a></small></div>
-<div class="price">$57.18</div>
-<a class="shop action" href="https://www.amazon.com/dp/B08H5721HY" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Bluetooth turntable">Amazon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B08H5721HY"><img referrerpolicy="no-referrer" src="https://www.victrola.com/cdn/shop/files/Lifestyle_highangleshotVSC-400SB_LIFE_V23_Heritage_Journey400-21.jpg?v=1737992236&amp;width=1200" data-backup="https://media.s-bol.com/Xpg597GzQZBg/jVKVGR/1200x1200.jpg" alt="Victrola Journey+ Bluetooth Suitcase Record Player"><svg class="pic vinyl" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M1 4h22v16H1z"/><path fill="#92a5b8" d="M2 5h20v13H2z"/><path fill="#d6e2ea" d="M2 5h20v1H2z"/><path fill="#253749" d="M7 5h6v1h2v2h1v7h-1v1h-2v1H7v-1H5v-1H4V8h1V6h2z"/><path fill="#162336" d="M8 6h4v1h2v2h1v4h-1v2h-2v1H8v-1H6v-2H5V9h1V7h2z"/><path fill="#375875" d="M6 9h2V7h2v1H8v2H6zM12 12h2v1h-1v1h-1v1h-2v-1h2z"/><path fill="#d94a48" d="M8 9h4v4H8z"/><path fill="#fffdf4" d="M9 10h2v2H9z"/><path fill="#253749" d="M18 7h3v3h-1v4h-2v2h-2v-2h2v-1h1v-3h-1z"/><path fill="#ffcc63" d="M19 8h1v1h-1z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B08H5721HY">Victrola Journey+ Bluetooth Suitcase Record Player</a></h2><small>Victrola Journey+ · Black, Bluetooth in and out · <a target="_blank" rel="noopener noreferrer" href="https://www.homedepot.com/p/314821875">Home Depot</a></small><div class="price">$57.18</div></div>
+
+<a class="shop action" href="https://www.amazon.com/dp/B08H5721HY" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Bluetooth turntable">View on Amazon</a>
 </div>
 </li>
-<li id="lamp" data-price="64.99">
+<li data-category="Home" id="lamp" data-price="64.99">
 <div class="row">
-<div class="art" style="--tint:#efeafa"><svg class="pic lamp" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M10 1h4v18h4v1h2v2H4v-2h2v-1h4z"/><path fill="#92a5b8" d="M7 20h10v1H7z"/><path fill="#ff8171" d="M11 2h2v4h-2z"/><path fill="#ffcc63" d="M11 6h2v4h-2z"/><path fill="#87d3a7" d="M11 10h2v3h-2z"/><path fill="#a4daf3" d="M11 13h2v3h-2z"/><path fill="#9062ad" d="M11 16h2v3h-2z"/><path fill="#ffcc63" d="M5 5h1v1h1v2H6V7H5zM17 6h1V5h1v2h-1v1h-1z"/><path fill="#5393c7" d="M4 11h3v1H4zM17 11h3v1h-3z"/><path fill="#9062ad" d="M5 16h1v-1h1v2H6v1H5zM18 16h1v2h-1v-1h-1v-2h1z"/></svg></div>
-<div class="info"><h2>Smart floor lamp</h2><small>Govee RGBICW Basic · Black, H6076 · <a target="_blank" rel="noopener noreferrer" href="https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp">Govee</a></small></div>
-<div class="price">$64.99</div>
-<a class="shop action" href="https://www.amazon.com/dp/B099WTN2TR" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Smart floor lamp">Amazon<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B099WTN2TR"><img referrerpolicy="no-referrer" src="https://f00.esfr.pl/foto/8/120122585441/6087ed7a8c2d7a3213aa52a58bf9d255/govee-h6076%2C120122585441_5.webp" data-backup="https://cdn.shopify.com/s/files/1/0512/3489/8105/files/5_2x_5274ccdd-a7d9-4d68-8f87-0010bbbf117e.jpg?crop=center&amp;height=2400&amp;v=1714047779&amp;width=2400" alt="Govee RGBICW Smart Floor Lamp Basic, H6076"><svg class="pic lamp" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M10 1h4v18h4v1h2v2H4v-2h2v-1h4z"/><path fill="#92a5b8" d="M7 20h10v1H7z"/><path fill="#ff8171" d="M11 2h2v4h-2z"/><path fill="#ffcc63" d="M11 6h2v4h-2z"/><path fill="#87d3a7" d="M11 10h2v3h-2z"/><path fill="#a4daf3" d="M11 13h2v3h-2z"/><path fill="#9062ad" d="M11 16h2v3h-2z"/><path fill="#ffcc63" d="M5 5h1v1h1v2H6V7H5zM17 6h1V5h1v2h-1v1h-1z"/><path fill="#5393c7" d="M4 11h3v1H4zM17 11h3v1h-3z"/><path fill="#9062ad" d="M5 16h1v-1h1v2H6v1H5zM18 16h1v2h-1v-1h-1v-2h1z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/dp/B099WTN2TR">Govee RGBICW Smart Floor Lamp Basic, H6076</a></h2><small>Govee RGBICW Basic · Black, H6076 · <a target="_blank" rel="noopener noreferrer" href="https://us.govee.com/products/govee-rgbicw-smart-corner-floor-lamp">Govee</a></small><div class="price">$64.99</div></div>
+
+<a class="shop action" href="https://www.amazon.com/dp/B099WTN2TR" target="_blank" rel="noopener noreferrer" aria-label="Amazon for Smart floor lamp">View on Amazon</a>
 </div>
 </li>
-<li id="chanel" data-price="80">
+<li data-category="Style" id="chanel" data-price="80">
 <div class="row">
-<div class="art" style="--tint:#e1ebf7"><svg class="pic chanel" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#162336" d="M8 1h8v5h-1v1h5v15H4V7h5V6H8z"/><path fill="#375875" d="M9 2h6v1H9zM5 8h14v13H5z"/><path fill="#253749" d="M6 9h12v11H6z"/><path fill="#162336" d="M7 10h11v10H7z"/><path fill="#92a5b8" d="M10 6h4v1h-4zM5 8h1v10H5z"/><path fill="#fffdf4" d="M8 13h8v1H8zM9 15h6v1H9z"/></svg></div>
-<div class="info"><h2>Bleu de Chanel</h2><small>Eau de Toilette · New 1.7 oz square glass bottle<br>Ships from Canada · Import fees extra · <a target="_blank" rel="noopener noreferrer" href="https://www.chanel.com/us/fragrance/p/107450/bleu-de-chanel-eau-de-toilette-spray/">Chanel US</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=Bleu+de+Chanel+Eau+de+Toilette+men+1.7+oz+50ml+spray">Search Amazon</a></small></div>
-<div class="price">~$80</div>
-<a class="shop action" href="https://www.ebay.com/itm/187597470599" target="_blank" rel="noopener noreferrer" aria-label="eBay for Bleu de Chanel">eBay<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.ebay.com/itm/187597470599"><img referrerpolicy="no-referrer" src="https://i.notino.com/view/chanel/3145891074505_02-o__26.jpg" data-backup="https://i5-mx.walmartimages.com/mg/gm/3pp/asr/93b2a19b-efc9-4209-a480-2879a8ea59e7.7fe3fd96a2a87a3d1e5d44979eef975a.jpeg?odnBg=ffffff&amp;odnHeight=2000&amp;odnWidth=2000" alt="Bleu de Chanel Eau de Toilette Spray, 1.7 fl oz"><svg class="pic chanel" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#162336" d="M8 1h8v5h-1v1h5v15H4V7h5V6H8z"/><path fill="#375875" d="M9 2h6v1H9zM5 8h14v13H5z"/><path fill="#253749" d="M6 9h12v11H6z"/><path fill="#162336" d="M7 10h11v10H7z"/><path fill="#92a5b8" d="M10 6h4v1h-4zM5 8h1v10H5z"/><path fill="#fffdf4" d="M8 13h8v1H8zM9 15h6v1H9z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.ebay.com/itm/187597470599">Bleu de Chanel Eau de Toilette Spray, 1.7 fl oz</a></h2><small>Eau de Toilette · New 1.7 oz square glass bottle<br>Ships from Canada · Import fees extra · <a target="_blank" rel="noopener noreferrer" href="https://www.chanel.com/us/fragrance/p/107450/bleu-de-chanel-eau-de-toilette-spray/">Chanel US</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=Bleu+de+Chanel+Eau+de+Toilette+men+1.7+oz+50ml+spray">Search Amazon</a></small><div class="price">~$80</div></div>
+
+<a class="shop action" href="https://www.ebay.com/itm/187597470599" target="_blank" rel="noopener noreferrer" aria-label="eBay for Bleu de Chanel">View on eBay</a>
 </div>
 </li>
-<li id="vac" data-price="98.88">
+<li data-category="Home" id="vac" data-price="98.88">
 <div class="row">
-<div class="art" style="--tint:#eeeaf9"><svg class="pic vac" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M14 1h8v6h-3v2h-2v2h-2v2h-2v2h-2v2H9v2h5v1h1v2H1v-3h4v-2h1v-2h2v-2h2v-2h2V9h-2V5h2V3h2z"/><path fill="#9062ad" d="M13 4h2V2h6v4h-3v2h-3V6h-2z"/><path fill="#253749" d="M16 3h4v2h-4z"/><path fill="#92a5b8" d="M11 6h2v1h1v1h-3zM7 16h2v-2h2v-2h2v-2h2v1h-1v1h-2v2h-2v2H8v1H7z"/><path fill="#9062ad" d="M2 20h11v1H2z"/><path fill="#ffcc63" d="M16 6h2v1h-2z"/></svg></div>
-<div class="info"><h2>Cordless stick vacuum</h2><small>BISSELL PowerLifter Ion Pet · 3191 with removable hand vac · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=BISSELL+PowerLifter+Ion+Pet+3191+cordless+stick+vacuum">Search Amazon</a></small></div>
-<div class="price">$98.88</div>
-<a class="shop action" href="https://www.walmart.com/ip/996911497" target="_blank" rel="noopener noreferrer" aria-label="Walmart for Cordless stick vacuum">Walmart<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13 13 3M4 3h9v9"/></svg></a>
+<div class="art"><a target="_blank" rel="noopener noreferrer" href="https://www.walmart.com/ip/996911497"><img referrerpolicy="no-referrer" src="https://i5.walmartimages.com/asr/d1f6b7ba-3bad-40b3-9070-d3f40278e550_2.4480f685faa77ffd903761d3cff70706.jpeg" data-backup="https://cdn.shopify.com/s/files/1/1280/4223/products/kkk_9f6bd152-3ea1-4638-b3ee-901a6a67b58d_1024x1024.png?v=1669943552" alt="BISSELL PowerLifter Ion Pet Cordless Stick Vacuum, 3191"><svg class="pic vac" aria-hidden="true" viewBox="0 0 24 24" shape-rendering="crispEdges"><path fill="#253749" d="M14 1h8v6h-3v2h-2v2h-2v2h-2v2h-2v2H9v2h5v1h1v2H1v-3h4v-2h1v-2h2v-2h2v-2h2V9h-2V5h2V3h2z"/><path fill="#9062ad" d="M13 4h2V2h6v4h-3v2h-3V6h-2z"/><path fill="#253749" d="M16 3h4v2h-4z"/><path fill="#92a5b8" d="M11 6h2v1h1v1h-3zM7 16h2v-2h2v-2h2v-2h2v1h-1v1h-2v2h-2v2H8v1H7z"/><path fill="#9062ad" d="M2 20h11v1H2z"/><path fill="#ffcc63" d="M16 6h2v1h-2z"/></svg></a></div>
+<div class="info"><h2><a target="_blank" rel="noopener noreferrer" href="https://www.walmart.com/ip/996911497">BISSELL PowerLifter Ion Pet Cordless Stick Vacuum, 3191</a></h2><small>BISSELL PowerLifter Ion Pet · 3191 with removable hand vac · <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/s?k=BISSELL+PowerLifter+Ion+Pet+3191+cordless+stick+vacuum">Search Amazon</a></small><div class="price">$98.88</div></div>
+
+<a class="shop action" href="https://www.walmart.com/ip/996911497" target="_blank" rel="noopener noreferrer" aria-label="Walmart for Cordless stick vacuum">View on Walmart</a>
 </div>
 </li>
-</ol>
-<footer><span role="status" id="count">12 gifts</span><span>Estimated prices vary by store</span></footer>
-</main>
-</body>
-</html>
+</ol><p>Estimated prices vary by store. Purchases are made on the retailer’s website.</p></section></div></main><footer><a href="#top">Back to top</a></footer></body></html>
