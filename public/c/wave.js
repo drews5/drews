@@ -23,6 +23,8 @@ $('more').onclick=()=>setPoints(points+fontStep())
 $('fontSize').addEventListener('change',e=>setPoints(e.target.value===''?points:e.target.value))
 $('fontSize').addEventListener('keydown',e=>{if(e.key==='Enter'){setPoints(e.target.value===''?points:e.target.value);e.target.blur()}})
 let rect=null,drag=null,hideTimer=0
+let blackoutUntil=0,blackoutTimer=0
+const blackoutScreen=$('blackoutScreen')
 let fractions
 try{fractions=JSON.parse(localStorage.receiverRect||'null')}catch{}
 function dimensions(){return [Math.max(1,app.clientWidth),Math.max(1,app.clientHeight)]}
@@ -42,7 +44,7 @@ function conceal(){
   app.classList.remove('controls-visible')
 }
 function reveal(){
-  if(sender||!app.classList.contains('receiving'))return
+  if(sender||blackoutUntil||!app.classList.contains('receiving'))return
   app.classList.add('controls-visible')
   clearTimeout(hideTimer)
   if(!drag)hideTimer=setTimeout(conceal,2200)
@@ -143,12 +145,12 @@ function stopScroll(){
   setScrollMode('idle')
 }
 function scheduleScroll(){
-  if(!scrollFrame)scrollFrame=requestAnimationFrame(scrollTick)
+  if(!blackoutUntil&&!scrollFrame)scrollFrame=requestAnimationFrame(scrollTick)
 }
 function scrollTick(now){
   scrollFrame=0
   if(scrollMode!=='running'||sender||!$('stage').classList.contains('reading'))return
-  if(document.hidden){previousFrame=0;return}
+  if(document.hidden||blackoutUntil){previousFrame=0;return}
   const dt=previousFrame?Math.min((now-previousFrame)/1000,.05):0
   previousFrame=now
   if(now>=scrollDelay){
@@ -191,6 +193,35 @@ function pauseScroll(){
   previousFrame=0
   setScrollMode('paused')
 }
+function finishBlackout(force=false){
+  if(!blackoutUntil)return
+  clearTimeout(blackoutTimer)
+  const remaining=blackoutUntil-Date.now()
+  if(!force&&remaining>0){blackoutTimer=setTimeout(finishBlackout,remaining);return}
+  blackoutUntil=0
+  blackoutTimer=0
+  blackoutScreen.hidden=true
+  app.inert=false
+  conceal()
+  if(scrollMode==='running')beginScroll()
+}
+function startBlackout(){
+  if(sender||!app.classList.contains('receiving')||blackoutUntil)return
+  blackoutUntil=Date.now()+60000
+  conceal()
+  if(scrollFrame)cancelAnimationFrame(scrollFrame)
+  scrollFrame=0
+  previousFrame=0
+  app.inert=true
+  blackoutScreen.hidden=false
+  blackoutScreen.focus({preventScroll:true})
+  blackoutTimer=setTimeout(finishBlackout,60000)
+}
+$('blackoutButton').onclick=startBlackout
+blackoutScreen.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();finishBlackout(true)}
+})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&blackoutUntil)finishBlackout()})
 toggle.onclick=()=>{
   if(scrollMode==='running')pauseScroll()
   else if(scrollMode==='paused')beginScroll()
@@ -201,7 +232,7 @@ window.addEventListener('touchstart',e=>{if($('stage').contains(e.target))pauseS
 stage.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))pauseScroll()})
 document.addEventListener('visibilitychange',()=>{
   previousFrame=0
-  if(!document.hidden&&scrollMode==='running'){
+  if(!document.hidden&&!blackoutUntil&&scrollMode==='running'){
     scrollPosition=stage.scrollTop
     loopAt=0
     scrollDelay=performance.now()+2000

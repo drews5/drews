@@ -19,7 +19,7 @@ form>*{width:min(100%,24rem)}label{font-size:1.8rem;font-weight:600}
 header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 header{min-height:60px}nav button{min-width:60px}
 /* Receiver controls float above the reading surface without taking up space. */
-#fontSize,#fontUnit,#resetWindow,.window-handle{display:none}
+#fontSize,#fontUnit,#resetWindow,#blackoutButton,.window-handle{display:none}
 .receiving{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#000}
 .receiving header{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);z-index:5;min-height:0;justify-content:center;gap:5px;padding:6px;background:#151515;border:1px solid #666;border-radius:15px;opacity:0;pointer-events:none;transition:opacity .18s ease}
 .receiving header:has(:focus-visible),.receiving.controls-visible header{opacity:1;pointer-events:auto}
@@ -27,7 +27,9 @@ header{min-height:60px}nav button{min-width:60px}
 .receiving nav{justify-content:center;gap:4px;flex-wrap:nowrap}
 .receiving nav button{min-width:44px}
 .receiving #fontSize{display:block;width:66px;text-align:center}
-.receiving #fontUnit,.receiving #resetWindow{display:block}
+.receiving #fontUnit,.receiving #resetWindow,.receiving #blackoutButton{display:block}
+#blackoutScreen{position:fixed;inset:0;z-index:2147483647;background:#000;outline:none;cursor:none;touch-action:none;overscroll-behavior:none}
+#blackoutScreen:focus-visible{outline:none}
 .receiving #readingWindow{position:absolute;min-width:0;min-height:0;outline:1px solid transparent;outline-offset:0;touch-action:auto}
 .receiving.controls-visible #readingWindow,.receiving #readingWindow:has(.window-handle:focus-visible){outline-color:#777}
 .receiving #stage{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:clamp(3px,1vw,14px);gap:.5rem}
@@ -101,7 +103,7 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 </form>
 <div id="app" hidden>
 <header><button id="exit">Back</button><nav id="resize" aria-label="Text size"><button id="less" aria-label="Smaller text">A−</button><input id="fontSize" inputmode="numeric" type="number" min="1" max="1000" step="1" aria-label="Font size in points"><span id="fontUnit" aria-hidden="true">pt</span><button id="more" aria-label="Larger text">A+</button></nav>
-<button id="scrollToggle" hidden>Pause scroll</button><button id="resetWindow" aria-label="Reset reading window position and size">Reset window</button><button id="flip">Flip camera</button></header>
+<button id="scrollToggle" hidden>Pause scroll</button><button id="resetWindow" aria-label="Reset reading window position and size">Reset window</button><button id="blackoutButton" aria-label="Black screen for sixty seconds">Black screen · 1 min</button><button id="flip">Flip camera</button></header>
 <div id="readingWindow"><div id="stage">
 <video muted playsinline autoplay hidden></video>
 <div id="message" role="status" aria-atomic="true" tabindex="-1"></div>
@@ -117,6 +119,7 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 <button class="window-handle corner se" data-mode="se" aria-label="Resize bottom right"></button>
 </div>
 </div>
+<div id="blackoutScreen" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Screen blanked for one minute. Press Escape to return early."></div>
 </main>
-<script type="module" src="./wave.js?v=8"></script>
+<script type="module" src="./wave.js?v=9"></script>
 </html>
