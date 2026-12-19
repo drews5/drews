@@ -13,55 +13,112 @@ const sample={title:'Business Analytics · Practice Quiz',minutes:10,questions:[
 {type:'single',text:'A high training accuracy guarantees high accuracy on unseen data.',choices:['True','False'],answer:[1],points:1,explanation:'An overfit model can memorize training examples.'},
 {type:'short',text:'What is the name of the metric equal to TP / (TP + FP)?',answer:['precision','positive predictive value'],points:2,explanation:'Precision measures how often a positive prediction is correct.'},
 {type:'essay',text:'Explain why you should keep the test set separate during model tuning.',answer:'Using test performance to tune a model leaks information and biases the final evaluation. Tune with validation data instead.',points:3,explanation:'Look for both leakage and a valid alternative.'}]}
-let exam,timer,raw='',count=20,mins=30
+let exam,timer,raw='',preferences=''
 const key='examDesk-v1'
 function save(){try{localStorage.setItem(key,JSON.stringify(exam))}catch{if($('saved'))$('saved').textContent='Saving unavailable'}}
-function promptText(){return `Create a realistic college practice exam from the notes, readings and learning objectives I have shared. If you lack material, ask me for it first. Write exactly ${count} original questions with varied difficulty, plausible distractors, applied scenarios and a mix of single choice, true/false, select-all, short answer and essay where appropriate. Verify each answer against the material. Give a concise explanation for each. Return ONLY valid JSON without Markdown, comments, trailing commas or introductory text. Use double quotes and escape internal quotes and newlines. Use this exact structure, replacing all sample content and adding a short instructions string at the top level. Set minutes to ${mins} (0 means untimed). For single and multiple, answer is an array of ZERO-BASED choice indices. Single has one correct index. Short uses an array of acceptable exact strings. Essay uses a model answer string. Points must be positive integers.\n`+JSON.stringify({...sample,minutes:mins},null,2)}
+function promptText(){return `Design a realistic practice exam using our conversation, course materials, study objectives, and my preferences. You are the exam author: decide its length, timing (or no time limit), difficulty, sections, instructions, question styles, point weights, and layout based on what makes sense for this course. Follow my requests when I give them. Ask for clarification or source materials if you need them. Do not force any particular question count, mix, or format. You can use case studies, calculations, scenarios, coding, diagrams described in text, or any other appropriate format. Verify answers against the source material.
+
+When the exam is ready, return it as valid JSON for Exam Desk. A JSON code fence is fine. Use the following as a toolkit, not an exam template. The examples show possible question objects; use only the formats that fit your exam. You may combine formats, repeat them, or invent your own. Optional fields can be omitted.
+
+Top-level example:
+{"title":"Your exam title","instructions":"Any exam-specific instructions","minutes":45,"oneQuestionAtATime":false,"questions":[]}
+
+Use minutes: 0 or omit minutes for an untimed exam. Questions may instead be organized into a "sections" array of objects with title, instructions and questions. Each question should contain its text, and optionally points, type, answer, explanation or rubric. Include any tables, data, passages, code, or other needed context in the question text (use escaped newlines). No external tools or links are required.
+
+Examples of question objects (choose freely):
+`+JSON.stringify([
+{type:'single',text:'Select one option.',choices:['Option A','Option B'],answer:[0],points:1},
+{type:'multiple',text:'Select every applicable option.',choices:['A','B','C'],answer:[0,2],points:2},
+{type:'true_false',text:'Is this statement true?',answer:true},
+{type:'short',text:'Supply a term.',answer:['Term','Equivalent term']},
+{type:'numeric',text:'Calculate the value.',answer:12.5,tolerance:0.01,points:3},
+{type:'matching',text:'Match each term.',pairs:[{left:'Term A',right:'Definition A'},{left:'Term B',right:'Definition B'}],points:2},
+{type:'ordering',text:'Arrange these steps in order.',choices:['Third','First','Second'],answer:[1,2,0],points:3},
+{type:'essay',text:'Explain your reasoning.',answer:'Model response',rubric:'Award points for the supporting reasoning.',points:5},
+{type:'case study',text:'Analyze the scenario and propose a solution.',answer:'A worked solution or rubric.',points:10}
+],null,2)+`
+
+For choice and ordering examples, integer answers are zero-based indices; exact option text is also accepted. Short answers accept equivalent strings. Numeric answers may include an absolute tolerance. For matching, each pair represents a correct match. For essays or any custom format, give a model response and/or grading rubric so I can self-grade. Unknown formats are displayed as open-response questions rather than rejected. If answers are omitted, the simulator allows manual grading. Avoid presenting the example questions themselves. Return the complete JSON for the exam you decide to create.`+(preferences.trim()?'\n\nMy optional preferences:\n'+preferences.trim():'')}
 function setup(){app.className='';
 clearInterval(timer)
 app.innerHTML=`<h1>Create a practice exam</h1><p>Turn your study materials into a timed quiz with your AI study helper.</p>
 <div class="grid"><section class="card"><h2><span class="num">1</span>Get the AI prompt</h2><p>Paste the prompt into the chat where you shared your notes or course files.</p>
-<div class="row top"><label>Questions<input id="count" type="number" min="1" max="200" value="${count}"></label><label>Minutes<input id="mins" type="number" min="0" max="600" value="${mins}"></label></div><small>Use 0 minutes for an untimed exam.</small>
+<p>The AI decides what fits your course, including the length, format and timing.</p><label for="preferences">Optional preferences</label><textarea id="preferences" placeholder="e.g. Match my professor’s final, focus on case studies, or make it untimed."></textarea>
 <button class="primary wide" id="copy">Copy AI prompt</button><button class="link wide" style="margin-top:6px" id="view">View prompt</button></section>
 <section class="card"><h2><span class="num">2</span>Import your exam</h2><label for="raw" class="muted">Paste the JSON response from your AI helper.</label><textarea id="raw" spellcheck="false" placeholder='{"title": "Practice exam", "questions": […]}'></textarea><div role="alert" id="error"></div><div class="row spread"><button id="upload">Open JSON file</button><input hidden type="file" accept=".json,.txt" id="file"><button class="primary" id="preview">Review exam →</button></div></section></div>
 <div class="row spread top"><small>Exams and answers stay in this browser.</small><button class="link" id="sample">Try a sample exam →</button></div>`
 $('raw').value=raw
-function config(){for(let id of ['count','mins']){let el=$(id);el.required=true;if(!el.reportValidity())return false}count=+$('count').value;mins=+$('mins').value;return true}
+$('preferences').value=preferences
+function config(){preferences=$('preferences').value;return true}
 $('view').onclick=()=>{if(config()){modal.innerHTML='<h2>AI prompt</h2><textarea readonly style="height:44vh"></textarea><button onclick="modal.close()">Close</button>';modal.querySelector('textarea').value=promptText();modal.showModal();modal.querySelector('textarea').select()}}
 $('copy').onclick=async e=>{if(!config())return;let b=e.currentTarget;try{await navigator.clipboard.writeText(promptText());b.textContent='✓ Prompt copied';setTimeout(()=>b.textContent='Copy AI prompt',2200)}catch{$('view').click()}}
 $('upload').onclick=()=>$('file').click()
 $('file').onchange=async e=>{if(e.target.files[0])$('raw').value=await e.target.files[0].text()}
-$('sample').onclick=()=>{raw=$('raw').value;preview(sample)}
+$('sample').onclick=()=>{raw=$('raw').value;preview(parse(JSON.stringify(sample)))}
 $('preview').onclick=()=>{raw=$('raw').value;try{preview(parse(raw))}catch(e){$('error').className='bad';$('error').textContent=e.message}}
 }
-function parse(s){
-let data;try{data=JSON.parse(s.trim().replace(/^\x60{3}(json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}catch{throw Error('Paste the complete JSON object. Check for missing quotes, brackets or extra text.')}
-if(!Array.isArray(data?.questions)||!data.questions.length||data.questions.length>200)throw Error('Include 1 to 200 questions in a questions array.')
-data.minutes??=0
-if(!Number.isInteger(data.minutes)||data.minutes<0||data.minutes>600)throw Error('Minutes must be an integer from 0 to 600.')
 const str=x=>typeof x==='string'&&x.trim()
-if(!str(data.title))data.title='Practice exam'
-data.questions.forEach((q,i)=>{
-function fail(msg){throw Error('Question '+(i+1)+' — '+msg)}
-if(!str(q?.text))fail('Include question text.')
-q.points??=1
-if(!Number.isSafeInteger(q.points)||q.points<1||q.points>10000)fail('Check points.')
-let a=q.answer
-if(q.type==='essay'){if(!str(a))fail('Include a model answer.')}
-else if(q.type==='short'){if(!Array.isArray(a)||!a.length||!a.every(str))fail('List acceptable answers as strings.')}
-else if(['single','multiple'].includes(q.type)){
-if(!Array.isArray(q.choices)||q.choices.length<2||!q.choices.every(str))fail('Include at least two choices.')
-if(!Array.isArray(a)||!a.length||new Set(a).size!==a.length||q.type==='single'&&a.length!==1||!a.every(n=>Number.isInteger(n)&&n>=0&&n<q.choices.length))fail('Check the answer array. The first choice is 0.')
-}else fail('Use single, multiple, short or essay.')
-});return data}
+const display=x=>x==null?'':typeof x==='string'?x:typeof x==='object'?JSON.stringify(x,null,2):String(x)
+const typeKey=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'')
+const aliases={single:'single',multiplechoice:'single',mcq:'single',radio:'single',singlechoice:'single',multiple:'multiple',multiselect:'multiple',multipleanswer:'multiple',multipleanswers:'multiple',selectall:'multiple',selectallthatapply:'multiple',checkbox:'multiple',truefalse:'truefalse',boolean:'truefalse',short:'short',shortanswer:'short',fillintheblank:'short',fillblank:'short',text:'short',numeric:'numeric',number:'numeric',calculation:'numeric',numerical:'numeric',matching:'matching',match:'matching',ordering:'ordering',ranking:'ordering',sequence:'ordering'}
+const nonnegative=x=>x!==null&&x!==''&&Number.isFinite(Number(x))&&Number(x)>=0
+function normalizeQuestion(q,i){
+if(typeof q==='string')q={text:q}
+if(!q||typeof q!=='object')throw Error('Question '+(i+1)+' needs question text.')
+let text=q.text??q.question??q.prompt??q.stem
+if(!str(text))throw Error('Question '+(i+1)+' needs question text.')
+let answer=q.answer??q.correctAnswer??q.correct_answer??q.correctAnswers??q.correct_answers??q.modelAnswer??q.model_answer
+let choices=q.choices??q.options
+if(choices&&typeof choices==='object'&&!Array.isArray(choices))choices=Object.entries(choices).map(([id,text])=>({id,text}))
+const ids=Array.isArray(choices)?choices.map((c,j)=>typeof c==='object'&&c!==null?c.id??c.value??j:j):[]
+choices=Array.isArray(choices)?choices.map(c=>display(c?.text??c?.label??c)):null
+let kind=aliases[typeKey(q.type??q.format)]??(choices?.length>=2?(Array.isArray(answer)&&answer.length>1?'multiple':'single'):'essay')
+let original=q.originalType??q.type??q.format??kind
+let points=nonnegative(q.points)?Number(q.points):1
+let n={...q,text,points,originalType:original,type:kind,explanation:display(q.explanation??q.feedback),rubric:display(q.rubric),answer:answer??null,manual:false}
+if(kind==='truefalse'){kind=n.type='single';choices=['True','False'];if(typeof answer==='boolean')answer=[answer?0:1]}
+if(['single','multiple','ordering'].includes(kind)){
+ if(!choices?.length){n.type='essay';n.manual=true;return n}
+ let raw=Array.isArray(answer)?answer:answer==null?[]:[answer]
+ let arr=raw.map(v=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<choices.length?v:choices.findIndex((c,j)=>String(v).trim().toLowerCase()===c.trim().toLowerCase()||String(v)===String(ids[j])))
+ n.choices=choices;n.answer=arr
+ n.manual=q.manual===true||!arr.length||arr.some(v=>v<0)||new Set(arr).size!==arr.length||(kind==='single'&&arr.length!==1)||(kind==='ordering'&&arr.length!==choices.length)
+ if(n.manual)n.answer=answer??null
+}else if(kind==='matching'){
+ let pairs=Array.isArray(q.pairs)?q.pairs.map(v=>({left:display(v.left??v.prompt??v[0]),right:display(v.right??v.answer??v[1])})):null
+ if(!pairs?.length||pairs.some(x=>!x.left||!x.right)){n.type='essay';n.manual=true;return n}
+ n.pairs=pairs;n.choices=Array.from(new Set(pairs.map(x=>x.right))).sort();n.answer=pairs.map(x=>n.choices.indexOf(x.right))
+}else if(kind==='numeric'){
+ n.manual=q.manual===true||answer==null||!str(String(answer))||!Number.isFinite(Number(answer));n.answer=n.manual?answer:Number(answer);n.tolerance=nonnegative(q.tolerance)?Number(q.tolerance):0
+}else if(kind==='short'){
+ n.answer=answer==null?[]:(Array.isArray(answer)?answer:[answer]).filter(x=>x!=null).map(display);n.manual=q.manual===true||!n.answer.length
+}else n.manual=true
+return n
+}
+function parse(s){
+let data,src=s.trim(),candidates=[src,src.replace(/^\x60{3}(json)?\s*/i,'').replace(/\s*\x60{3}$/,'')]
+let fenced=src.match(/\x60{3}(?:json)?\s*([\s\S]*?)\x60{3}/i);if(fenced)candidates.push(fenced[1])
+for(let candidate of candidates){try{data=JSON.parse(candidate);break}catch{}}
+if(data==null)throw Error('Paste the complete JSON from your AI helper. Check for missing quotes or brackets.')
+if(Array.isArray(data))data={questions:data}
+if(data?.exam&&typeof data.exam==='object')data=data.exam
+let questions=Array.isArray(data?.questions)?data.questions.slice():[]
+if(Array.isArray(data?.sections))for(let section of data.sections){
+ if(Array.isArray(section.questions))section.questions.forEach((q,j)=>questions.push({...typeof q==='string'?{text:q}:q,...(j===0?{sectionTitle:section.title??section.name,sectionInstructions:section.instructions}:{})}))
+}
+if(!questions.length)throw Error('Include questions, an array of questions, or sections containing questions.')
+let minutes=data.minutes??data.durationMinutes??data.timeLimitMinutes??data.time_limit_minutes??0
+return {...data,sections:undefined,title:str(data.title)?data.title:'Practice exam',minutes:nonnegative(minutes)&&Number(minutes)<=Number.MAX_SAFE_INTEGER/60000?Number(minutes):0,questions:questions.map(normalizeQuestion)}
+}
 const total=d=>d.questions.reduce((n,q)=>n+q.points,0)
-function preview(d){app.innerHTML=`<button class="link" onclick="setup()">← Import exam</button><section class="card top"><h1>${esc(d.title)}</h1><p>${d.questions.length} questions · ${total(d)} points · ${d.minutes?d.minutes+' minutes':'Untimed'}</p><h2 class="top">Instructions</h2><p>You can revisit questions and flag them for review. Select-all questions require every correct choice. Short answers use exact matching, ignoring case and surrounding spaces. Grade essays yourself after submission.</p>${d.minutes?'<p>The timer continues if you leave and submits automatically when time runs out.</p>':''}<label><input type="checkbox" id="one"> Show one question at a time</label><button class="primary top" id="begin">Start exam</button></section>`;$('begin').onclick=()=>{exam={d,start:Date.now(),one:$('one').checked,i:0,a:{},flags:{},marks:{}};save();render()};scrollTo(0,0)}
-const answered=i=>!!(typeof exam.a[i]==='string'?exam.a[i].trim():exam.a[i]?.length)
+function preview(d){app.innerHTML=`<button class="link" onclick="setup()">← Import exam</button><section class="card top"><h1>${esc(d.title)}</h1><p>${d.questions.length} questions · ${total(d)} points · ${d.minutes?d.minutes+' minutes':'Untimed'}</p><h2 class="top">Instructions</h2><p>You can revisit questions and flag them for review. Selected-choice and numerical answers are scored automatically when an answer key is available. Self-grade open responses or questions without a clear key.</p>${d.minutes?'<p>The timer continues if you leave and submits automatically when time runs out.</p>':''}<label><input type="checkbox" id="one" ${d.oneQuestionAtATime||d.display==='one'?'checked':''}> Show one question at a time</label><button class="primary top" id="begin">Start exam</button></section>`;$('begin').onclick=()=>{exam={d,start:Date.now(),one:$('one').checked,i:0,a:{},flags:{},marks:{}};save();render()};scrollTo(0,0)}
+const answered=i=>{let a=exam.a[i];return typeof a==='string'?!!a.trim():Array.isArray(a)?a.some(x=>x!==null&&x!==-1):false}
 function score(q,i){
 if(!answered(i))return 0
 let a=exam.a[i]
-if(q.type==='essay')return exam.marks[i]??null
-return (q.type==='short'?q.answer.some(x=>x.trim().toLowerCase()===a.trim().toLowerCase()):a.length===q.answer.length&&a.every(x=>q.answer.includes(x)))?q.points:0
+if(q.manual||q.type==='essay')return exam.marks[i]??null
+let correct=q.type==='short'?q.answer.some(x=>x.trim().toLowerCase()===a.trim().toLowerCase()):q.type==='numeric'?Number.isFinite(Number(a))&&Math.abs(Number(a)-q.answer)<=q.tolerance+Number.EPSILON*Math.max(1,Math.abs(q.answer))*4:['matching','ordering'].includes(q.type)?a.length===q.answer.length&&a.every((x,j)=>x===q.answer[j]):a.length===q.answer.length&&a.every(x=>q.answer.includes(x))
+return correct?q.points:0
 }
 function summary(){
 let points=0,pending=0
@@ -71,14 +128,14 @@ $('score').textContent=(max?points+' / '+max+' points ('+Math.round(100*points/m
 }
 function panel(q,i){
 let a=exam.a[i],done=exam.end,choice=['single','multiple'].includes(q.type)
-let field=choice?q.choices.map((c,j)=>`<label class="choice"><input type="${q.type==='single'?'radio':'checkbox'}" name="q${i}" value="${j}" ${a?.includes(j)?'checked':''} ${done?'disabled':''} onchange="record(${i},this)">${esc(c)}</label>`).join(''):`<textarea aria-label="Question ${i+1} answer" ${done?'readonly':''} oninput="record(${i},this)">${esc(a||'')}</textarea>`
+let field=choice?q.choices.map((c,j)=>`<label class="choice"><input type="${q.type==='single'?'radio':'checkbox'}" name="q${i}" value="${j}" ${a?.includes(j)?'checked':''} ${done?'disabled':''} onchange="record(${i},this)">${esc(c)}</label>`).join(''):['matching','ordering'].includes(q.type)?Array.from({length:q.type==='matching'?q.pairs.length:q.choices.length},(_,j)=>`<label class="choice"><span>${q.type==='matching'?esc(q.pairs[j].left):'Position '+(j+1)}</span><select aria-label="Question ${i+1}, item ${j+1}" data-list="${i}" onchange="recordList(${i})" ${done?'disabled':''}><option value="-1">Choose…</option>${q.choices.map((c,k)=>`<option value="${k}" ${a?.[j]===k?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`).join(''):`<textarea aria-label="Question ${i+1} answer" ${q.type==='numeric'?'inputmode="decimal"':''} ${done?'readonly':''} oninput="record(${i},this)">${esc(a||'')}</textarea>`
 let feedback=''
 if(done){
-let n=score(q,i),essay=q.type==='essay',correct=choice?q.answer.map(k=>q.choices[k]).join(' · '):essay?q.answer:q.answer.join(' / ')
-feedback=`<div class="${essay?'muted':n?'good':'bad'}"><b>${!answered(i)?'Unanswered':essay?'Model answer':n?'Correct':'Incorrect'}</b><br>${esc(correct)}<br>${esc(q.explanation||'')}</div>`
-if(essay&&answered(i))feedback+=`<label>Points earned out of ${q.points}<input type="number" min="0" max="${q.points}" value="${n??''}" oninput="grade(this,${i})"></label>`
+let n=score(q,i),manual=q.manual||q.type==='essay',correct=manual?display(q.answer):choice||q.type==='ordering'?q.answer.map(k=>q.choices[k]).join(' · '):q.type==='matching'?q.pairs.map(x=>x.left+' → '+x.right).join('\n'):q.type==='numeric'?display(q.answer):q.answer.join(' / ')
+feedback=`<div class="${manual?'muted':n?'good':'bad'}"><b>${!answered(i)?'Unanswered':manual?'Review and self-grade':n===q.points?'Correct':'Incorrect'}</b><br>${esc(correct||'No answer key provided.')}<br>${esc(q.explanation||'')}${q.rubric?'<br>'+esc(q.rubric):''}</div>`
+if(manual&&answered(i))feedback+=`<label>Points earned out of ${q.points}<input type="number" min="0" max="${q.points}" step="any" value="${n??''}" oninput="grade(this,${i})"></label>`
 }
-return `<section class="question card" id="q${i}" aria-label="Question ${i+1}"><div class="row spread bar"><h2>Question ${i+1}</h2><span>${q.points} ${q.points===1?'pt':'pts'}</span>${done?'':`<button aria-pressed="${!!exam.flags[i]}" class="pin" onclick="flag(${i},this)">⚑ ${exam.flags[i]?'Flagged':'Flag'}</button>`}</div><div class="stem">${esc(q.text)}</div>${field}${feedback}</section>`
+return `${q.sectionTitle?'<h2 class="top">'+esc(q.sectionTitle)+'</h2>':''}${q.sectionInstructions?'<p class="stem">'+esc(q.sectionInstructions)+'</p>':''}<section class="question card" id="q${i}" aria-label="Question ${i+1}"><div class="row spread bar"><h2>Question ${i+1}</h2><span>${q.points} ${q.points===1?'pt':'pts'}</span>${done?'':`<button aria-pressed="${!!exam.flags[i]}" class="pin" onclick="flag(${i},this)">⚑ ${exam.flags[i]?'Flagged':'Flag'}</button>`}</div><div class="stem">${esc(q.text)}</div>${field}${feedback}</section>`
 }
 function grade(el,i){if(!el.reportValidity()||!el.value)delete exam.marks[i];else exam.marks[i]=+el.value;save();summary()}
 function record(i,el){
@@ -87,6 +144,7 @@ if(expired())return finish(true)
 exam.a[i]=el.tagName==='TEXTAREA'?el.value:Array.from(document.querySelectorAll('input[name=q'+i+']:checked'),x=>+x.value)
 save();nav()
 }
+function recordList(i){if(exam.end)return;if(expired())return finish(true);exam.a[i]=Array.from(document.querySelectorAll('select[data-list="'+i+'"]'),x=>Number(x.value));save();nav()}
 function flag(i,b){exam.flags[i]=!exam.flags[i];b.textContent=exam.flags[i]?'⚑ Flagged':'⚑ Flag';b.setAttribute('aria-pressed',exam.flags[i]);save();nav()}
 function nav(){
 const qs=exam.d.questions
@@ -123,9 +181,10 @@ ${end?'':'<div class="row footer"><small id="saved">Saved in this browser</small
 nav();scrollTo(0,0)
 if(end)summary();else{timer=setInterval(tick,250);tick()}
 }
-try{exam=JSON.parse(localStorage.getItem(key));if(exam){parse(JSON.stringify(exam.d));render()}else setup()}catch{setup()}
+try{exam=JSON.parse(localStorage.getItem(key));if(exam){exam.d=parse(JSON.stringify(exam.d));render()}else setup()}catch{setup()}
 </script>
 <style>
 body:has(.attempt){background:white;color:#293c48}body:has(.attempt) header{background:#fff;color:#1b4674;border-bottom:1px solid #d2dbe3}body:has(.attempt) header div{height:56px;font-size:17px}body:has(.attempt) header span{color:#53657c}.attempt{padding-top:15px}.crumb{font-size:14px;color:#275b92;padding-bottom:13px;border-bottom:1px solid #d7dfe6}.attempt h1{font-size:29px;letter-spacing:-.5px;margin-bottom:3px}.attempt h2{font-weight:600}.attempt .exam{gap:42px;grid-template-columns:minmax(0,1fr) 225px}.attempt hr{border:none;border-top:1px solid #ccd5df;margin:20px 0}.question.card{border-radius:4px;box-shadow:none;border-color:#b6c3ce;padding:0 22px 20px;margin:26px 0}.bar{background:#f2f5f8;border-bottom:1px solid #c4cfda;margin:0 -22px;padding:9px 20px}.bar h2{font-size:17px;margin-right:auto}.pin{border:none;background:transparent;color:#47617b;padding:5px 8px}.pin[aria-pressed=true]{color:#8d4e00;background:#ffe9b8}.attempt .choice{padding:11px 5px}.footer{justify-content:flex-end;border-top:1px solid #ccd5df;margin-top:24px;padding:16px 0}.attempt button{border-radius:4px}#nav{max-height:38vh;overflow:auto;margin:10px 0}#nav button{display:block;text-align:left;width:100%;padding:4px 9px;font-weight:450;border:none;color:#205792}#nav .current{background:#e9f2ff;font-weight:650}.attempt aside h2{margin-bottom:0}.attempt #clock{font-size:23px}
 @media(max-width:760px){.attempt .exam{grid-template-columns:1fr;gap:14px}#nav{max-height:110px;display:grid;grid-template-columns:1fr 1fr}.attempt aside .wide{display:none}.attempt aside hr{margin:6px 0}.attempt #clock{display:inline-block;margin-left:8px;font-size:18px}.attempt #clock[hidden]{display:none}.attempt aside small{display:block}.bar{padding:8px}.bar h2{font-size:16px}}
+.choice select{min-width:0;max-width:100%;flex:1}.choice>span{flex:1;min-width:0}.muted{white-space:pre-wrap}#preferences{min-height:96px}
 </style></html>
