@@ -1,17 +1,112 @@
 import {answerHtml} from './markdown.js?v=1'
+import {fitRect,dragRect,fromFractions,toFractions,fontPoints} from './window-layout.js?v=1'
 const $=id=>document.getElementById(id), video=document.querySelector('video')
 const api='https://drews-click-camera.vercel.app/api/state'
 let sender,key=localStorage.waveKey,stream,photo,busy=false,facing='environment',lock
-let displayedSource=null,lastRead,state={},offset=0,scale=Number(localStorage.waveScale)||1
-function size(d){
-  scale=Math.max(.75,Math.min(2.5,scale+d))
-  localStorage.waveScale=scale
-  $('stage').style.setProperty('--size',scale)
-  if(d&&typeof pauseScroll==='function')pauseScroll()
+let displayedSource=null,lastRead,state={},offset=0
+const stage=$('stage'),app=$('app'),readingWindow=$('readingWindow'),toolbar=app.querySelector('header')
+const defaultPoints=Math.round(Math.max(32,Math.min(72,window.innerWidth*.046))*.75*(Number(localStorage.waveScale)||1))
+let points=fontPoints(localStorage.receiverFontPt??defaultPoints)||30
+function setPoints(value,refresh=true){
+  const next=fontPoints(value)
+  if(next===null)return
+  points=next
+  localStorage.receiverFontPt=points
+  stage.style.setProperty('--font-size',points+'pt')
+  $('fontSize').value=points
+  if(refresh)layoutChanged()
 }
-size(0)
-$('less').onclick=()=>size(-.25)
-$('more').onclick=()=>size(.25)
+function fontStep(){return Math.max(1,Math.round(points*.10))}
+setPoints(points,false)
+$('less').onclick=()=>setPoints(points-fontStep())
+$('more').onclick=()=>setPoints(points+fontStep())
+$('fontSize').addEventListener('change',e=>setPoints(e.target.value===''?points:e.target.value))
+$('fontSize').addEventListener('keydown',e=>{if(e.key==='Enter'){setPoints(e.target.value===''?points:e.target.value);e.target.blur()}})
+let rect=null,drag=null,hideTimer=0
+let fractions
+try{fractions=JSON.parse(localStorage.receiverRect||'null')}catch{}
+function dimensions(){return [Math.max(1,app.clientWidth),Math.max(1,app.clientHeight)]}
+function applyRect(next,remember=false){
+  const [W,H]=dimensions()
+  rect=fitRect(next,W,H)
+  Object.assign(readingWindow.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'})
+  if(remember){fractions=toFractions(rect,W,H);localStorage.receiverRect=JSON.stringify(fractions)}
+}
+function restoreRect(){
+  const [W,H]=dimensions()
+  applyRect(fromFractions(fractions,W,H))
+}
+function conceal(){
+  clearTimeout(hideTimer)
+  if(drag)return
+  app.classList.remove('controls-visible')
+}
+function reveal(){
+  if(sender||!app.classList.contains('receiving'))return
+  app.classList.add('controls-visible')
+  clearTimeout(hideTimer)
+  if(!drag)hideTimer=setTimeout(conceal,2200)
+}
+function layoutChanged(){
+  if(!stage.classList.contains('reading'))return
+  scrollPosition=stage.scrollTop
+  previousFrame=0
+  loopAt=0
+  if(scrollMode==='running'||scrollMode==='idle')beginScroll()
+}
+app.addEventListener('pointermove',reveal,{passive:true})
+app.addEventListener('pointerdown',reveal,{passive:true})
+app.addEventListener('pointerleave',()=>{if(!drag)conceal()})
+app.addEventListener('focusin',reveal)
+window.addEventListener('resize',()=>{
+  if(!app.classList.contains('receiving'))return
+  restoreRect()
+  layoutChanged()
+})
+$('resetWindow').onclick=()=>{
+  fractions=null
+  restoreRect()
+  applyRect(rect,true)
+  layoutChanged()
+}
+for(const handle of readingWindow.querySelectorAll('.window-handle')){
+  handle.addEventListener('pointerdown',e=>{
+    if(!rect||e.button!==0||drag)return
+    e.preventDefault()
+    handle.setPointerCapture(e.pointerId)
+    const wasRunning=scrollMode==='running'
+    if(wasRunning)pauseScroll()
+    drag={id:e.pointerId,mode:handle.dataset.mode,startX:e.clientX,startY:e.clientY,startRect:{...rect},wasRunning}
+    reveal()
+  })
+  handle.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    const [W,H]=dimensions()
+    applyRect(dragRect(drag.startRect,drag.mode,e.clientX-drag.startX,e.clientY-drag.startY,W,H))
+  })
+  const finish=e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    const resume=drag.wasRunning
+    drag=null
+    applyRect(rect,true)
+    if(resume)beginScroll()
+    else layoutChanged()
+    conceal()
+  }
+  handle.addEventListener('pointerup',finish)
+  handle.addEventListener('pointercancel',finish)
+  handle.addEventListener('lostpointercapture',finish)
+  handle.addEventListener('keydown',e=>{
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+    if(!delta||!rect)return
+    e.preventDefault()
+    e.stopPropagation()
+    const [W,H]=dimensions(),step=e.shiftKey?40:8
+    applyRect(dragRect(rect,handle.dataset.mode,delta[0]*step,delta[1]*step,W,H),true)
+    layoutChanged()
+    reveal()
+  })
+}
 function stop(){stream?.getTracks().forEach(t=>t.stop())}
 $('exit').onclick=$('back').onclick=()=>{stop();location.reload()}
 window.addEventListener('pagehide',()=>{stop()})
@@ -39,8 +134,7 @@ function setScrollMode(mode){
   toggle.textContent=mode==='paused'?'Resume scroll':'Pause scroll'
 }
 function bottom(){
-  const el=document.scrollingElement
-  return el?Math.max(0,el.scrollHeight-el.clientHeight):0
+  return Math.max(0,stage.scrollHeight-stage.clientHeight)
 }
 function stopScroll(){
   if(scrollFrame)cancelAnimationFrame(scrollFrame)
@@ -60,10 +154,10 @@ function scrollTick(now){
   if(now>=scrollDelay){
     const end=bottom()
     if(end<=1){setScrollMode('idle');previousFrame=0;return}
-    if(end-window.scrollY<=1){
+    if(end-stage.scrollTop<=1){
       if(!loopAt)loopAt=now+5000
       if(now>=loopAt){
-        window.scrollTo(0,0)
+        stage.scrollTo(0,0)
         scrollPosition=0
         loopAt=0
         scrollDelay=now+4000
@@ -75,15 +169,15 @@ function scrollTick(now){
     // Accumulate fractional pixels for smooth motion on high-DPI screens.
     const lineHeight=parseFloat(getComputedStyle($('message')).lineHeight)||48
     scrollPosition=Math.min(end,scrollPosition+lineHeight/4*dt)
-    window.scrollTo(0,scrollPosition)
+    stage.scrollTo(stage.scrollLeft,scrollPosition)
   }
   scheduleScroll()
 }
 function beginScroll(restart=false){
   if(scrollFrame)cancelAnimationFrame(scrollFrame)
   scrollFrame=0
-  if(restart)window.scrollTo(0,0)
-  scrollPosition=window.scrollY
+  if(restart)stage.scrollTo(0,0)
+  scrollPosition=stage.scrollTop
   loopAt=0
   previousFrame=0
   scrollDelay=performance.now()+4000
@@ -101,14 +195,14 @@ toggle.onclick=()=>{
   if(scrollMode==='running')pauseScroll()
   else if(scrollMode==='paused')beginScroll()
 }
-window.addEventListener('wheel',pauseScroll,{passive:true})
+stage.addEventListener('wheel',pauseScroll,{passive:true})
 window.addEventListener('pointerdown',e=>{if($('stage').contains(e.target))pauseScroll()},{passive:true})
 window.addEventListener('touchstart',e=>{if($('stage').contains(e.target))pauseScroll()},{passive:true})
-window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&e.target!==toggle)pauseScroll()})
+stage.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))pauseScroll()})
 document.addEventListener('visibilitychange',()=>{
   previousFrame=0
   if(!document.hidden&&scrollMode==='running'){
-    scrollPosition=window.scrollY
+    scrollPosition=stage.scrollTop
     loopAt=0
     scrollDelay=performance.now()+2000
     scheduleScroll()
@@ -125,7 +219,7 @@ function show(text,reading=false,count=false,time=''){
     $('message').classList.toggle('count',count)
     if(!sender){
       if(newAnswer)beginScroll(true)
-      else if(!reading){stopScroll();window.scrollTo(0,0)}
+      else if(!reading){stopScroll();stage.scrollTo(0,0)}
     }
     lastRead=reading?state.id:null
   }
@@ -168,7 +262,8 @@ async function start(isSender){
     $('code').value=key;$('code').focus();return
   }
   if(!sender){
-    $("app").classList.add("receiving")
+    app.classList.add("receiving")
+    restoreRect()
     render()
     setInterval(()=>{if(state.phase!=='answer'||!$('stage').classList.contains('reading'))render()},80)
     poll()

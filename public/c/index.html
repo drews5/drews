@@ -18,7 +18,33 @@ svg{width:1.25em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linej
 form>*{width:min(100%,24rem)}label{font-size:1.8rem;font-weight:600}
 header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 header{min-height:60px}nav button{min-width:60px}
-.receiving header{position:sticky;top:0;z-index:2;background:#000;padding:8px 0 12px}
+/* Receiver controls float above the reading surface without taking up space. */
+#fontSize,#fontUnit,#resetWindow,.window-handle{display:none}
+.receiving{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#000}
+.receiving header{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);z-index:5;min-height:0;justify-content:center;gap:5px;padding:6px;background:#151515;border:1px solid #666;border-radius:15px;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.receiving header:has(:focus-visible),.receiving.controls-visible header{opacity:1;pointer-events:auto}
+.receiving header button,.receiving header input{font-size:1rem;min-height:44px;padding:.32em .55em;border-radius:10px}
+.receiving nav{justify-content:center;gap:4px;flex-wrap:nowrap}
+.receiving nav button{min-width:44px}
+.receiving #fontSize{display:block;width:66px;text-align:center}
+.receiving #fontUnit,.receiving #resetWindow{display:block}
+.receiving #readingWindow{position:absolute;min-width:0;min-height:0;outline:1px solid transparent;outline-offset:0;touch-action:auto}
+.receiving.controls-visible #readingWindow,.receiving #readingWindow:has(.window-handle:focus-visible){outline-color:#777}
+.receiving #stage{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:clamp(3px,1vw,14px);gap:.5rem}
+.receiving #stage::-webkit-scrollbar{display:none}
+.receiving #stage.reading{display:block;text-align:left;padding:clamp(3px,1vw,14px)}
+.receiving #message{min-width:0;overflow-wrap:anywhere}
+.receiving .window-handle{display:block;position:absolute;z-index:3;opacity:0;pointer-events:none;touch-action:none;user-select:none;transition:opacity .18s ease}
+.receiving.controls-visible .window-handle,.receiving .window-handle:focus-visible{opacity:1;pointer-events:auto}
+.receiving .move-handle{top:0;left:50%;transform:translate(-50%,-50%);padding:5px 12px;min-height:24px;background:#222;border:1px solid #888;border-radius:7px;cursor:move;color:#ddd;font:600 12px system-ui}
+.receiving .corner{width:30px;height:30px;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
+.receiving .corner:after{content:"";position:absolute;inset:7px;border:3px solid #aaa}
+.receiving .nw{top:0;left:0;cursor:nwse-resize}.receiving .nw:after{border-right:0;border-bottom:0}
+.receiving .ne{top:0;right:0;cursor:nesw-resize}.receiving .ne:after{border-left:0;border-bottom:0}
+.receiving .sw{bottom:0;left:0;cursor:nesw-resize}.receiving .sw:after{border-right:0;border-top:0}
+.receiving .se{bottom:0;right:0;cursor:nwse-resize}.receiving .se:after{border-left:0;border-top:0}
+@media (pointer:coarse){.receiving .corner{width:38px;height:38px}.receiving .move-handle{min-height:36px;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.receiving .window-handle,.receiving header{transition:none}}
 #scrollToggle{font-size:1.05rem;min-height:54px;white-space:nowrap}
 .receiving #timer:empty,.receiving #hint:empty{display:none}
 #stage{min-height:calc(100svh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}
@@ -27,7 +53,7 @@ video{width:100%;max-height:48svh;object-fit:contain;border-radius:14px}
 #message.count{font-size:min(40vw,32svh)}
 #timer{font-size:clamp(2rem,8vw,6rem);font-variant-numeric:tabular-nums}
 #stage.reading{align-items:stretch;justify-content:flex-start;text-align:left;padding:1.5rem 0}
-.reading #message{white-space:normal;line-height:1.45;font-size:calc(clamp(2rem,4.6vw,4.5rem) * var(--size,1));font-weight:450;letter-spacing:normal}
+.reading #message{white-space:normal;line-height:1.45;font-size:var(--font-size,30pt);font-weight:450;letter-spacing:normal}
 .reading #message>*:first-child{margin-top:0}
 .reading #message>*:last-child{margin-bottom:0}
 .reading #message p,.reading #message ul,.reading #message ol,.reading #message pre,.reading #message blockquote,.reading #message table{margin:0 0 .85em}
@@ -74,9 +100,9 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 <button>Connect</button><button type="button" id="back">Back</button>
 </form>
 <div id="app" hidden>
-<header><button id="exit">Back</button><nav id="resize" aria-label="Text size"><button id="less" aria-label="Smaller text">A−</button><button id="more" aria-label="Larger text">A+</button></nav>
-<button id="scrollToggle" hidden>Pause scroll</button><button id="flip">Flip camera</button></header>
-<div id="stage">
+<header><button id="exit">Back</button><nav id="resize" aria-label="Text size"><button id="less" aria-label="Smaller text">A−</button><input id="fontSize" inputmode="numeric" type="number" min="1" max="1000" step="1" aria-label="Font size in points"><span id="fontUnit" aria-hidden="true">pt</span><button id="more" aria-label="Larger text">A+</button></nav>
+<button id="scrollToggle" hidden>Pause scroll</button><button id="resetWindow" aria-label="Reset reading window position and size">Reset window</button><button id="flip">Flip camera</button></header>
+<div id="readingWindow"><div id="stage">
 <video muted playsinline autoplay hidden></video>
 <div id="message" role="status" aria-atomic="true" tabindex="-1"></div>
 <div id="timer" role="timer"></div>
@@ -84,7 +110,13 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 <button id="retry" hidden>Retry last photo</button>
 <button id="capture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h3.5L8.5 4h7l2 2.5H21q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg><span id="label">Take photo</span></button>
 </div>
+<button class="window-handle move-handle" data-mode="move" aria-label="Move reading window">Move</button>
+<button class="window-handle corner nw" data-mode="nw" aria-label="Resize top left"></button>
+<button class="window-handle corner ne" data-mode="ne" aria-label="Resize top right"></button>
+<button class="window-handle corner sw" data-mode="sw" aria-label="Resize bottom left"></button>
+<button class="window-handle corner se" data-mode="se" aria-label="Resize bottom right"></button>
+</div>
 </div>
 </main>
-<script type="module" src="./wave.js?v=7"></script>
+<script type="module" src="./wave.js?v=8"></script>
 </html>
