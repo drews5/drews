@@ -1,0 +1,7 @@
+# Camera Companion for Windows 11 x64
+
+Open CameraCompanion.exe on your own PC. Enter your separate PC pairing code, select Continue with ChatGPT and approve plan usage in your browser. Choose a vision model, then Start companion. Minimize to tray. Double-click the icon to reopen or right-click to exit. Restart the companion after a reboot and select Start companion. Pause leaves the website on cloud providers. Sign out clears local tokens and attempts to revoke the session.
+
+Open https://drews.click/c/ on both devices. Use the website access code there, never the PC code. Anyone with the website access code can submit photos while the companion is active. Keep both codes private. Photos temporarily pass through private Vercel storage to the computer, which sends them to OpenAI. The newest answer is stored on Vercel for the receiver. If the computer is offline or slow, or cannot use your plan, the website may also send the image to cloud models via Vercel and Google. Usage counts toward your plan when the PC makes a request. Review https://chatgpt.com/settings/usage to manage limits.
+
+Source build: extract this folder and double-click build.cmd on Windows 11 x64 with .NET Framework 4.8. The script uses the built-in C# compiler, runs offline checks, and writes CameraCompanion.exe beside the source. No administrator access or additional packages are required. Local settings are encrypted with Windows DPAPI in %LOCALAPPDATA%\\CameraCompanion.

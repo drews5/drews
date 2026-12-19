@@ -1,0 +1,23 @@
+name: Build Camera Companion
+on:
+  push:
+    branches: [camera-windows-build]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and test the Windows app
+        shell: cmd
+        working-directory: companion
+        run: build.cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CameraCompanion
+          path: companion/CameraCompanion.exe
+          if-no-files-found: error
