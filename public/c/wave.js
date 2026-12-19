@@ -1,7 +1,8 @@
+import {answerHtml} from './markdown.js?v=1'
 const $=id=>document.getElementById(id), video=document.querySelector('video')
 const api='https://drews-click-camera.vercel.app/api/state'
 let sender,key=localStorage.waveKey,stream,photo,busy=false,facing='environment',lock
-let lastRead,state={},offset=0,scale=Number(localStorage.waveScale)||1
+let displayedSource=null,lastRead,state={},offset=0,scale=Number(localStorage.waveScale)||1
 function size(d){
   scale=Math.max(.75,Math.min(2.5,scale+d))
   localStorage.waveScale=scale
@@ -30,12 +31,12 @@ async function call(action,body={}){
   return s
 }
 // Move roughly one line every four seconds, even at enlarged text sizes.
-let scrollMode='idle',scrollFrame=0,scrollDelay=0,previousFrame=0,scrollPosition=0
+let scrollMode='idle',scrollFrame=0,scrollDelay=0,previousFrame=0,scrollPosition=0,loopAt=0
 const toggle=$('scrollToggle')
 function setScrollMode(mode){
   scrollMode=mode
   toggle.hidden=mode==='idle'
-  toggle.textContent=mode==='paused'?'Resume scroll':mode==='done'?'Read again':'Pause scroll'
+  toggle.textContent=mode==='paused'?'Resume scroll':'Pause scroll'
 }
 function bottom(){
   const el=document.scrollingElement
@@ -58,7 +59,19 @@ function scrollTick(now){
   previousFrame=now
   if(now>=scrollDelay){
     const end=bottom()
-    if(end-window.scrollY<=1){setScrollMode(end<=1?'idle':'done');previousFrame=0;return}
+    if(end<=1){setScrollMode('idle');previousFrame=0;return}
+    if(end-window.scrollY<=1){
+      if(!loopAt)loopAt=now+5000
+      if(now>=loopAt){
+        window.scrollTo(0,0)
+        scrollPosition=0
+        loopAt=0
+        scrollDelay=now+4000
+      }
+      scheduleScroll()
+      return
+    }
+    loopAt=0
     // Accumulate fractional pixels for smooth motion on high-DPI screens.
     const lineHeight=parseFloat(getComputedStyle($('message')).lineHeight)||48
     scrollPosition=Math.min(end,scrollPosition+lineHeight/4*dt)
@@ -71,6 +84,7 @@ function beginScroll(restart=false){
   scrollFrame=0
   if(restart)window.scrollTo(0,0)
   scrollPosition=window.scrollY
+  loopAt=0
   previousFrame=0
   scrollDelay=performance.now()+4000
   setScrollMode('running')
@@ -85,7 +99,7 @@ function pauseScroll(){
 }
 toggle.onclick=()=>{
   if(scrollMode==='running')pauseScroll()
-  else if(scrollMode==='paused'||scrollMode==='done')beginScroll(scrollMode==='done')
+  else if(scrollMode==='paused')beginScroll()
 }
 window.addEventListener('wheel',pauseScroll,{passive:true})
 window.addEventListener('pointerdown',e=>{if($('stage').contains(e.target))pauseScroll()},{passive:true})
@@ -95,14 +109,18 @@ document.addEventListener('visibilitychange',()=>{
   previousFrame=0
   if(!document.hidden&&scrollMode==='running'){
     scrollPosition=window.scrollY
+    loopAt=0
     scrollDelay=performance.now()+2000
     scheduleScroll()
   }
 })
 function show(text,reading=false,count=false,time=''){
   const newAnswer=!sender&&reading&&(!$('stage').classList.contains('reading')||lastRead!==state.id)
-  if(newAnswer||$('message').textContent!==text || $('stage').classList.contains('reading')!==reading){
-    $('message').textContent=text
+  if(newAnswer||displayedSource!==text || $('stage').classList.contains('reading')!==reading){
+    displayedSource=text
+    if(reading){
+      try{$('message').innerHTML=answerHtml(text)}catch{$('message').textContent=text}
+    }else $('message').textContent=text
     $('stage').classList.toggle('reading',reading)
     $('message').classList.toggle('count',count)
     if(!sender){
