@@ -1,8 +1,8 @@
 const $ = s => document.querySelector(s);
 const list = $('ol'), items = [...list.children], sort = $('#sort'), query = $('#query'), category = $('#category');
-const filters = [...document.querySelectorAll('[data-tier]')];
+const filters = [...document.querySelectorAll('[data-group]')];
 const copy = $('#copy'), manual = $('#manual'), label = copy.querySelector('span');
-let tier = 'all', reset;
+let reset;
 for (const img of document.images) {
   function fallback() {
     if(img.dataset.backup) {
@@ -23,27 +23,25 @@ const cats = [...category.options].map(option => {
 function render() {
   let count = 0;
   const words = query.value.trim().toLowerCase().split(/\s+/);
-  for(const filter of filters) filter.setAttribute('aria-pressed',filter.dataset.tier === tier);
+  for(const filter of filters) filter.setAttribute('aria-pressed',filter.dataset.group === category.value);
   cats.forEach((b,i) => b.setAttribute('aria-pressed', i === category.selectedIndex));
   category.classList.toggle('active',category.selectedIndex > 0);
   for (const item of items) {
-    const price = Number(item.dataset.price);
-    const range = price < 25 ? 'low' : price < 50 ? 'mid' : 'high';
-    item.hidden = (price !== 0 && tier !== 'all' && tier !== range)
-      || (category.selectedIndex > 0 && category.value !== item.dataset.category)
+    item.hidden = (category.selectedIndex > 0 && category.value !== item.dataset.category)
       || !words.every(word => item.textContent.toLowerCase().includes(word));
     if(!item.hidden) count++;
   }
-  items.sort((a,b) => sort.value === 'name' ?
+  const ordered = [...items];
+  if(sort.value !== 'default') ordered.sort((a,b) =>
     a.querySelector('h2').textContent.localeCompare(b.querySelector('h2').textContent)
-    : (a.dataset.price - b.dataset.price) * (sort.value === 'desc' ? -1 : 1));
-  list.append(...items);
+    * (sort.value === 'reverse' ? -1 : 1));
+  list.append(...ordered);
   $('#count').textContent = count + (count === 1 ? ' item' : ' items');
   $('#empty').hidden = !!count;
 }
-for(const f of filters) f.onclick = () => {tier=f.dataset.tier;render()};
+for(const f of filters) f.onclick = () => {category.value=f.dataset.group;query.value="";render()};
 $('#reset').onclick = $('#empty button').onclick = () => {
-  query.value='';category.selectedIndex=0;tier='all';render();
+  query.value='';category.selectedIndex=0;render();
 };
 $('#print').onclick = () => window.print();
 for(const mode of ['grid','list']) $('#'+mode).onclick = () => {
