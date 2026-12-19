@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000">
 <meta name="robots" content="noindex">
-<title>Wave</title>
+<title>Camera</title>
 <style>
 *{box-sizing:border-box}html{background:black;color:#e1e1e1;font:100% system-ui,sans-serif;color-scheme:dark}
 body{margin:0;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom))}
@@ -26,6 +26,20 @@ video{width:100%;max-height:48svh;object-fit:contain;border-radius:14px}
 #stage.reading{align-items:stretch;justify-content:flex-start;text-align:left;padding:1.5rem 0}
 .reading #message{white-space:pre-wrap;line-height:1.45;font-size:calc(clamp(2rem,4.6vw,4.5rem) * var(--size,1));font-weight:450;letter-spacing:normal}
 small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
+
+.sending #stage{min-height:0;height:calc(100dvh - 122px - env(safe-area-inset-bottom));gap:.65rem;padding-top:.7rem}
+.sending video{flex:1;min-height:80px;max-height:none;background:#080808}
+.sending #message,.sending #timer{font-size:clamp(1.2rem,4vw,1.65rem)}
+.sending #message:empty,.sending #timer:empty,.sending #hint:empty{display:none}
+#capture{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:.4em;flex:none;background:#eee;color:#070707;font-weight:750;font-size:clamp(1.75rem,7vw,3.8rem);width:100%;min-height:clamp(96px,18dvh,175px);padding:.3em;border:0;border-radius:24px}
+#capture:disabled{background:#aaa}
+#capture:active{background:#bbb}
+@media(orientation:landscape) and (max-height:550px){
+.sending #stage{display:grid;grid-template-columns:55% 1fr;grid-template-rows:repeat(5,auto);height:calc(100dvh - 104px)}
+.sending video{grid-column:1;grid-row:1/6;height:100%}
+.sending #stage>*:not(video){grid-column:2}
+#capture{font-size:1.7rem}
+}
 </style>
 <main>
 <section id="home">
@@ -46,9 +60,10 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 <div id="message" role="status" aria-atomic="true" tabindex="-1"></div>
 <div id="timer" role="timer"></div>
 <small id="hint"></small>
-<button id="capture" hidden>Take photo</button>
+<button id="retry" hidden>Retry last photo</button>
+<button id="capture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h3.5L8.5 4h7l2 2.5H21q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg><span id="label">Take photo</span></button>
 </div>
 </div>
 </main>
-<script type="module" src="./wave.js?v=2"></script>
+<script type="module" src="./wave.js?v=3"></script>
 </html>
