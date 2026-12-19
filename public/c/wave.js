@@ -51,10 +51,9 @@ function reveal(){
 }
 function layoutChanged(){
   if(!stage.classList.contains('reading'))return
-  scrollPosition=stage.scrollTop
   previousFrame=0
-  loopAt=0
   if(scrollMode==='running'||scrollMode==='idle')beginScroll()
+  else if(!prepareLoop())stopScroll()
 }
 app.addEventListener('pointermove',reveal,{passive:true})
 app.addEventListener('pointerdown',reveal,{passive:true})
@@ -128,15 +127,44 @@ async function call(action,body={}){
   return s
 }
 // Move roughly one line every four seconds, even at enlarged text sizes.
-let scrollMode='idle',scrollFrame=0,scrollDelay=0,previousFrame=0,scrollPosition=0,loopAt=0
+let scrollMode='idle',scrollFrame=0,scrollDelay=0,previousFrame=0,scrollPosition=0,loopPeriod=0,loopCopy=null
 const toggle=$('scrollToggle')
 function setScrollMode(mode){
   scrollMode=mode
   toggle.hidden=mode==='idle'
   toggle.textContent=mode==='paused'?'Resume scroll':'Pause scroll'
 }
-function bottom(){
-  return Math.max(0,stage.scrollHeight-stage.clientHeight)
+// Measure the original answer, never the duplicated content.
+const message=$('message')
+function removeLoop(){
+  if(loopCopy)loopCopy.remove()
+  loopCopy=null
+  loopPeriod=0
+}
+function prepareLoop(){
+  if(sender||!stage.classList.contains('reading')){removeLoop();return false}
+  const style=getComputedStyle(stage)
+  const available=stage.clientHeight-parseFloat(style.paddingTop||0)-parseFloat(style.paddingBottom||0)
+  const height=message.getBoundingClientRect().height
+  if(available<=0||height<=available+.5){
+    removeLoop()
+    stage.scrollTo(0,0)
+    return false
+  }
+  if(!loopCopy){
+    loopCopy=message.cloneNode(true)
+    loopCopy.removeAttribute('id')
+    loopCopy.removeAttribute('role')
+    loopCopy.removeAttribute('aria-atomic')
+    loopCopy.removeAttribute('tabindex')
+    loopCopy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'))
+    loopCopy.classList.add('loop-copy')
+    loopCopy.setAttribute('aria-hidden','true')
+    loopCopy.inert=true
+    message.after(loopCopy)
+  }
+  loopPeriod=loopCopy.getBoundingClientRect().top-message.getBoundingClientRect().top
+  return loopPeriod>0
 }
 function stopScroll(){
   if(scrollFrame)cancelAnimationFrame(scrollFrame)
@@ -154,23 +182,11 @@ function scrollTick(now){
   const dt=previousFrame?Math.min((now-previousFrame)/1000,.05):0
   previousFrame=now
   if(now>=scrollDelay){
-    const end=bottom()
-    if(end<=1){setScrollMode('idle');previousFrame=0;return}
-    if(end-stage.scrollTop<=1){
-      if(!loopAt)loopAt=now+5000
-      if(now>=loopAt){
-        stage.scrollTo(0,0)
-        scrollPosition=0
-        loopAt=0
-        scrollDelay=now+4000
-      }
-      scheduleScroll()
-      return
-    }
-    loopAt=0
-    // Accumulate fractional pixels for smooth motion on high-DPI screens.
-    const lineHeight=parseFloat(getComputedStyle($('message')).lineHeight)||48
-    scrollPosition=Math.min(end,scrollPosition+lineHeight/4*dt)
+    if(!loopPeriod){stopScroll();return}
+    const lineHeight=parseFloat(getComputedStyle(message).lineHeight)||48
+    // Both copies have the same layout. Subtract exactly one copy's height
+    // plus its separator before the next paint, preserving the visible pixels.
+    scrollPosition=(scrollPosition+lineHeight/4*dt)%loopPeriod
     stage.scrollTo(stage.scrollLeft,scrollPosition)
   }
   scheduleScroll()
@@ -179,10 +195,11 @@ function beginScroll(restart=false){
   if(scrollFrame)cancelAnimationFrame(scrollFrame)
   scrollFrame=0
   if(restart)stage.scrollTo(0,0)
-  scrollPosition=stage.scrollTop
-  loopAt=0
+  if(!prepareLoop()){stopScroll();return}
+  scrollPosition=stage.scrollTop%loopPeriod
+  stage.scrollTo(stage.scrollLeft,scrollPosition)
   previousFrame=0
-  scrollDelay=performance.now()+4000
+  scrollDelay=performance.now()+(restart?4000:0)
   setScrollMode('running')
   scheduleScroll()
 }
@@ -233,15 +250,24 @@ stage.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDow
 document.addEventListener('visibilitychange',()=>{
   previousFrame=0
   if(!document.hidden&&!blackoutUntil&&scrollMode==='running'){
-    scrollPosition=stage.scrollTop
-    loopAt=0
-    scrollDelay=performance.now()+2000
-    scheduleScroll()
+    beginScroll()
   }
 })
+// Catch real viewport/content changes, including orientation and font layout.
+if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(()=>{
+    if(sender||!stage.classList.contains('reading')||drag)return
+    if(scrollMode==='paused'){
+      if(!prepareLoop())stopScroll()
+    }else beginScroll()
+  })
+  observer.observe(stage)
+  observer.observe(message)
+}
 function show(text,reading=false,count=false,time=''){
   const newAnswer=!sender&&reading&&(!$('stage').classList.contains('reading')||lastRead!==state.id)
   if(newAnswer||displayedSource!==text || $('stage').classList.contains('reading')!==reading){
+    removeLoop()
     displayedSource=text
     if(reading){
       try{$('message').innerHTML=answerHtml(text)}catch{$('message').textContent=text}
@@ -249,7 +275,7 @@ function show(text,reading=false,count=false,time=''){
     $('stage').classList.toggle('reading',reading)
     $('message').classList.toggle('count',count)
     if(!sender){
-      if(newAnswer)beginScroll(true)
+      if(reading)beginScroll(true)
       else if(!reading){stopScroll();stage.scrollTo(0,0)}
     }
     lastRead=reading?state.id:null

@@ -35,7 +35,11 @@ header{min-height:60px}nav button{min-width:60px}
 .receiving #stage{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:clamp(3px,1vw,14px);gap:.5rem}
 .receiving #stage::-webkit-scrollbar{display:none}
 .receiving #stage.reading{display:block;text-align:left;padding:clamp(3px,1vw,14px)}
-.receiving #message{min-width:0;overflow-wrap:anywhere}
+.receiving :is(#message,.loop-copy){min-width:0;overflow-wrap:anywhere}
+/* Keep both copies identical with a single line of breathing room at the seam. */
+.receiving #stage.reading :is(#message,.loop-copy){display:flow-root;overflow-anchor:none}
+.receiving #stage.reading .loop-copy{margin-top:clamp(8px,.65em,32px);pointer-events:none;user-select:none}
+.receiving #stage.reading{overflow-anchor:none;scroll-behavior:auto}
 .receiving .window-handle{display:block;position:absolute;z-index:3;opacity:0;pointer-events:none;touch-action:none;user-select:none;transition:opacity .18s ease}
 .receiving.controls-visible .window-handle,.receiving .window-handle:focus-visible{opacity:1;pointer-events:auto}
 .receiving .move-handle{top:0;left:50%;transform:translate(-50%,-50%);padding:5px 12px;min-height:24px;background:#222;border:1px solid #888;border-radius:7px;cursor:move;color:#ddd;font:600 12px system-ui}
@@ -55,25 +59,25 @@ video{width:100%;max-height:48svh;object-fit:contain;border-radius:14px}
 #message.count{font-size:min(40vw,32svh)}
 #timer{font-size:clamp(2rem,8vw,6rem);font-variant-numeric:tabular-nums}
 #stage.reading{align-items:stretch;justify-content:flex-start;text-align:left;padding:1.5rem 0}
-.reading #message{white-space:normal;line-height:1.45;font-size:var(--font-size,30pt);font-weight:450;letter-spacing:normal}
-.reading #message>*:first-child{margin-top:0}
-.reading #message>*:last-child{margin-bottom:0}
-.reading #message p,.reading #message ul,.reading #message ol,.reading #message pre,.reading #message blockquote,.reading #message table{margin:0 0 .85em}
-.reading #message h1,.reading #message h2,.reading #message h3,.reading #message h4,.reading #message h5,.reading #message h6{font-weight:750;line-height:1.24;margin:1em 0 .4em}
-.reading #message h1{font-size:1.4em}.reading #message h2{font-size:1.25em}.reading #message h3{font-size:1.13em}.reading #message h4,.reading #message h5,.reading #message h6{font-size:1em}
-.reading #message strong{font-weight:750;color:#f3f3f3}
-.reading #message ul,.reading #message ol{padding-left:1.4em}
-.reading #message li{margin:.28em 0}
-.reading #message li p{margin:.22em 0}
-.reading #message code{font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#181818;border-radius:.14em;padding:.08em .2em}
-.reading #message pre{background:#141414;border:1px solid #333;border-radius:.3em;padding:.5em;white-space:pre-wrap;overflow-wrap:anywhere}
-.reading #message pre code{background:none;padding:0}
-.reading #message blockquote{border-left:.12em solid #888;padding-left:.6em;color:#d4d4d4}
-.reading #message table{width:100%;border-collapse:collapse;table-layout:fixed}
-.reading #message th,.reading #message td{border-bottom:1px solid #555;text-align:left;padding:.35em .25em;overflow-wrap:anywhere}
-.reading #message th{font-weight:750}
-.reading #message a{color:inherit;text-decoration:underline;text-underline-offset:.16em}
-.reading #message hr{border:0;border-top:1px solid #666;margin:.8em 0}
+.reading :is(#message,.loop-copy){white-space:normal;line-height:1.45;font-size:var(--font-size,30pt);font-weight:450;letter-spacing:normal}
+.reading :is(#message,.loop-copy)>*:first-child{margin-top:0}
+.reading :is(#message,.loop-copy)>*:last-child{margin-bottom:0}
+.reading :is(#message,.loop-copy) p,.reading :is(#message,.loop-copy) ul,.reading :is(#message,.loop-copy) ol,.reading :is(#message,.loop-copy) pre,.reading :is(#message,.loop-copy) blockquote,.reading :is(#message,.loop-copy) table{margin:0 0 .85em}
+.reading :is(#message,.loop-copy) h1,.reading :is(#message,.loop-copy) h2,.reading :is(#message,.loop-copy) h3,.reading :is(#message,.loop-copy) h4,.reading :is(#message,.loop-copy) h5,.reading :is(#message,.loop-copy) h6{font-weight:750;line-height:1.24;margin:1em 0 .4em}
+.reading :is(#message,.loop-copy) h1{font-size:1.4em}.reading :is(#message,.loop-copy) h2{font-size:1.25em}.reading :is(#message,.loop-copy) h3{font-size:1.13em}.reading :is(#message,.loop-copy) h4,.reading :is(#message,.loop-copy) h5,.reading :is(#message,.loop-copy) h6{font-size:1em}
+.reading :is(#message,.loop-copy) strong{font-weight:750;color:#f3f3f3}
+.reading :is(#message,.loop-copy) ul,.reading :is(#message,.loop-copy) ol{padding-left:1.4em}
+.reading :is(#message,.loop-copy) li{margin:.28em 0}
+.reading :is(#message,.loop-copy) li p{margin:.22em 0}
+.reading :is(#message,.loop-copy) code{font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#181818;border-radius:.14em;padding:.08em .2em}
+.reading :is(#message,.loop-copy) pre{background:#141414;border:1px solid #333;border-radius:.3em;padding:.5em;white-space:pre-wrap;overflow-wrap:anywhere}
+.reading :is(#message,.loop-copy) pre code{background:none;padding:0}
+.reading :is(#message,.loop-copy) blockquote{border-left:.12em solid #888;padding-left:.6em;color:#d4d4d4}
+.reading :is(#message,.loop-copy) table{width:100%;border-collapse:collapse;table-layout:fixed}
+.reading :is(#message,.loop-copy) th,.reading :is(#message,.loop-copy) td{border-bottom:1px solid #555;text-align:left;padding:.35em .25em;overflow-wrap:anywhere}
+.reading :is(#message,.loop-copy) th{font-weight:750}
+.reading :is(#message,.loop-copy) a{color:inherit;text-decoration:underline;text-underline-offset:.16em}
+.reading :is(#message,.loop-copy) hr{border:0;border-top:1px solid #666;margin:.8em 0}
 small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 
 .sending #stage{min-height:0;height:calc(100dvh - 122px - env(safe-area-inset-bottom));gap:.65rem;padding-top:.7rem}
@@ -121,5 +125,5 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 </div>
 <div id="blackoutScreen" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Screen blanked for one minute. Press Escape to return early."></div>
 </main>
-<script type="module" src="./wave.js?v=9"></script>
+<script type="module" src="./wave.js?v=10"></script>
 </html>
