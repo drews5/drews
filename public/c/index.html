@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<meta name="robots" content="noindex">
+<title>Wave</title>
+<style>
+*{box-sizing:border-box}html{background:black;color:#e1e1e1;font:100% system-ui,sans-serif;color-scheme:dark}
+body{margin:0;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,input{background:#101010;color:inherit;border:1px solid #777;border-radius:15px;font:600 1.25rem system-ui;min-height:54px;padding:.55em .85em;touch-action:manipulation}
+button{cursor:pointer}button:hover{background:#202020}button:active{background:#333}
+:focus-visible{outline:4px solid white;outline-offset:4px}
+section,form{min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.25rem}
+#home button{display:flex;align-items:center;gap:1em;width:min(100%,26rem);padding:1.2em;font-size:clamp(1.7rem,7vw,2.3rem);border-radius:24px;letter-spacing:-.035em}
+svg{width:1.25em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;flex:none}
+form>*{width:min(100%,24rem)}label{font-size:1.8rem;font-weight:600}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header{min-height:60px}nav button{min-width:60px}
+#stage{min-height:calc(100svh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}
+video{width:100%;max-height:48svh;object-fit:contain;border-radius:14px}
+#message{font-size:clamp(2rem,7vw,5rem);font-weight:550;line-height:1.22;letter-spacing:-.025em;overflow-wrap:anywhere}
+#message.count{font-size:min(40vw,32svh)}
+#timer{font-size:clamp(2rem,8vw,6rem);font-variant-numeric:tabular-nums}
+#stage.reading{align-items:stretch;justify-content:flex-start;text-align:left;padding:1.5rem 0}
+.reading #message{white-space:pre-wrap;line-height:1.45;font-size:calc(clamp(2rem,4.6vw,4.5rem) * var(--size,1));font-weight:450;letter-spacing:normal}
+small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
+</style>
+<main>
+<section id="home">
+<button id="sender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h3.5L8.5 4h7l2 2.5H21q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Sender</button>
+<button id="receiver"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M12 18v3m-5 0h10M7 9h10M7 12.5h6"/></svg>Receiver</button>
+</section>
+<form id="setup" hidden>
+<label for="code">Device setup</label>
+<input id="code" required placeholder="Access code" type="password" autocomplete="off" maxlength="32">
+<output id="warning"></output>
+<button>Connect</button><button type="button" id="back">Back</button>
+</form>
+<div id="app" hidden>
+<header><button id="exit">Back</button><nav id="resize" aria-label="Text size"><button id="less" aria-label="Smaller text">A−</button><button id="more" aria-label="Larger text">A+</button></nav>
+<button id="flip">Flip camera</button></header>
+<div id="stage">
+<video muted playsinline autoplay hidden></video>
+<div id="message" role="status" aria-atomic="true" tabindex="-1"></div>
+<div id="timer" role="timer"></div>
+<small id="hint"></small>
+<button id="capture" hidden>Take photo</button>
+</div>
+</div>
+</main>
+<script type="module" src="./wave.js"></script>
+</html>
