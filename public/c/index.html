@@ -18,6 +18,9 @@ svg{width:1.25em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linej
 form>*{width:min(100%,24rem)}label{font-size:1.8rem;font-weight:600}
 header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
 header{min-height:60px}nav button{min-width:60px}
+.receiving header{position:sticky;top:0;z-index:2;background:#000;padding:8px 0 12px}
+#scrollToggle{font-size:1.05rem;min-height:54px;white-space:nowrap}
+.receiving #timer:empty,.receiving #hint:empty{display:none}
 #stage{min-height:calc(100svh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}
 video{width:100%;max-height:48svh;object-fit:contain;border-radius:14px}
 #message{font-size:clamp(2rem,7vw,5rem);font-weight:550;line-height:1.22;letter-spacing:-.025em;overflow-wrap:anywhere}
@@ -54,7 +57,7 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 </form>
 <div id="app" hidden>
 <header><button id="exit">Back</button><nav id="resize" aria-label="Text size"><button id="less" aria-label="Smaller text">A−</button><button id="more" aria-label="Larger text">A+</button></nav>
-<button id="flip">Flip camera</button></header>
+<button id="scrollToggle" hidden>Pause scroll</button><button id="flip">Flip camera</button></header>
 <div id="stage">
 <video muted playsinline autoplay hidden></video>
 <div id="message" role="status" aria-atomic="true" tabindex="-1"></div>
@@ -65,5 +68,5 @@ small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
 </div>
 </div>
 </main>
-<script type="module" src="./wave.js?v=5"></script>
+<script type="module" src="./wave.js?v=6"></script>
 </html>

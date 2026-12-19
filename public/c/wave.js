@@ -6,6 +6,7 @@ function size(d){
   scale=Math.max(.75,Math.min(2.5,scale+d))
   localStorage.waveScale=scale
   $('stage').style.setProperty('--size',scale)
+  if(d&&typeof pauseScroll==='function')pauseScroll()
 }
 size(0)
 $('less').onclick=()=>size(-.25)
@@ -28,12 +29,86 @@ async function call(action,body={}){
   if(action==="read")offset=s.now-Date.now()+Math.min(300,(Date.now()-t)/2)
   return s
 }
+// Move roughly one line every four seconds, even at enlarged text sizes.
+let scrollMode='idle',scrollFrame=0,scrollDelay=0,previousFrame=0,scrollPosition=0
+const toggle=$('scrollToggle')
+function setScrollMode(mode){
+  scrollMode=mode
+  toggle.hidden=mode==='idle'
+  toggle.textContent=mode==='paused'?'Resume scroll':mode==='done'?'Read again':'Pause scroll'
+}
+function bottom(){
+  const el=document.scrollingElement
+  return el?Math.max(0,el.scrollHeight-el.clientHeight):0
+}
+function stopScroll(){
+  if(scrollFrame)cancelAnimationFrame(scrollFrame)
+  scrollFrame=0
+  previousFrame=0
+  setScrollMode('idle')
+}
+function scheduleScroll(){
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(scrollTick)
+}
+function scrollTick(now){
+  scrollFrame=0
+  if(scrollMode!=='running'||sender||!$('stage').classList.contains('reading'))return
+  if(document.hidden){previousFrame=0;return}
+  const dt=previousFrame?Math.min((now-previousFrame)/1000,.05):0
+  previousFrame=now
+  if(now>=scrollDelay){
+    const end=bottom()
+    if(end-window.scrollY<=1){setScrollMode(end<=1?'idle':'done');previousFrame=0;return}
+    // Accumulate fractional pixels for smooth motion on high-DPI screens.
+    const lineHeight=parseFloat(getComputedStyle($('message')).lineHeight)||48
+    scrollPosition=Math.min(end,scrollPosition+lineHeight/4*dt)
+    window.scrollTo(0,scrollPosition)
+  }
+  scheduleScroll()
+}
+function beginScroll(restart=false){
+  if(scrollFrame)cancelAnimationFrame(scrollFrame)
+  scrollFrame=0
+  if(restart)window.scrollTo(0,0)
+  scrollPosition=window.scrollY
+  previousFrame=0
+  scrollDelay=performance.now()+4000
+  setScrollMode('running')
+  scheduleScroll()
+}
+function pauseScroll(){
+  if(scrollMode!=='running'||sender)return
+  if(scrollFrame)cancelAnimationFrame(scrollFrame)
+  scrollFrame=0
+  previousFrame=0
+  setScrollMode('paused')
+}
+toggle.onclick=()=>{
+  if(scrollMode==='running')pauseScroll()
+  else if(scrollMode==='paused'||scrollMode==='done')beginScroll(scrollMode==='done')
+}
+window.addEventListener('wheel',pauseScroll,{passive:true})
+window.addEventListener('pointerdown',e=>{if($('stage').contains(e.target))pauseScroll()},{passive:true})
+window.addEventListener('touchstart',e=>{if($('stage').contains(e.target))pauseScroll()},{passive:true})
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)&&e.target!==toggle)pauseScroll()})
+document.addEventListener('visibilitychange',()=>{
+  previousFrame=0
+  if(!document.hidden&&scrollMode==='running'){
+    scrollPosition=window.scrollY
+    scrollDelay=performance.now()+2000
+    scheduleScroll()
+  }
+})
 function show(text,reading=false,count=false,time=''){
-  if($('message').textContent!==text || $('stage').classList.contains('reading')!==reading){
+  const newAnswer=!sender&&reading&&(!$('stage').classList.contains('reading')||lastRead!==state.id)
+  if(newAnswer||$('message').textContent!==text || $('stage').classList.contains('reading')!==reading){
     $('message').textContent=text
     $('stage').classList.toggle('reading',reading)
     $('message').classList.toggle('count',count)
-    if(!sender&&(!reading||lastRead!==state.id))window.scrollTo(0,0)
+    if(!sender){
+      if(newAnswer)beginScroll(true)
+      else if(!reading){stopScroll();window.scrollTo(0,0)}
+    }
     lastRead=reading?state.id:null
   }
   $('timer').textContent=time
@@ -75,6 +150,7 @@ async function start(isSender){
     $('code').value=key;$('code').focus();return
   }
   if(!sender){
+    $("app").classList.add("receiving")
     render()
     setInterval(()=>{if(state.phase!=='answer'||!$('stage').classList.contains('reading'))render()},80)
     poll()
