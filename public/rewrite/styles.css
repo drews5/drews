@@ -716,6 +716,15 @@ body,input,select,textarea,button{font-family:Alice,Georgia,serif}body{line-heig
 }
 @media(prefers-reduced-motion:reduce){.home-hero-scrolling .hero-film-track,.hero-mobile-film-track{animation:none}}
 
+.metrics .metric-value,.process-tabs button span,.process-tabs button[aria-selected=true] span,.results-count,.form-note{color:var(--navy)}
+.home-hero-scrolling:not([data-motion-running=true]) :is(.hero-film-track,.hero-mobile-film-track){animation-play-state:paused}
+.motion-toggle{padding:6px 12px;border:1px solid currentColor;border-radius:6px;background:#fffaf5;color:var(--navy);font-size:15px;cursor:pointer}
+.motion-toggle:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.home-hero .motion-toggle{position:absolute;right:16px;bottom:12px}
+.home-hero .motion-toggle:focus-visible,.testimonials .motion-toggle:focus-visible{outline-color:#fffaf5}
+.motion-toggle:not([hidden]){display:block}
+.testimonials .motion-toggle,.values-carousel .motion-toggle{margin:12px auto 0}
+
 @media(prefers-reduced-motion:reduce){.site-header{transition:none}}
 
 /* Editor-added updates keep the existing spacing and type system. */

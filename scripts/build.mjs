@@ -32,6 +32,7 @@ const adminConfig=JSON.parse(await readFile(join(root,'public/rewrite/admin-conf
 let publishedEdits=null;
 if(adminConfig.apiBase&&!process.env.SKIP_LIVE_CONTENT){const response=await fetch(adminConfig.apiBase+'/published',{signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Admin content feed unavailable; preserving the published site');publishedEdits=(await response.json()).document;}
 await rm(out,{recursive:true,force:true});await cp(join(root,'public'),out,{recursive:true});
+await cp(join(root,'source/.generated-pages/partner-logos'),join(out,'rewrite/assets/partner-logos'),{recursive:true});
 async function rewriteAssets(dir){
  for(const entry of await readdir(dir,{withFileTypes:true})){
   const file=join(dir,entry.name);if(entry.isDirectory()){await rewriteAssets(file);continue;}

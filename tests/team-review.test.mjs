@@ -38,3 +38,22 @@ test('values support previous, next, direct selection, keyboard navigation, and 
  track.scrollLeft=0;track.dispatchEvent(new window.Event('scroll'));while(frames.length)frames.shift()(0);assert.equal(selected(),0);
  doc.querySelector('[data-step="2"]').click();assert.equal(doc.querySelector('#step-panel-2').hidden,false);assert.equal(doc.querySelector('#step-panel-0').hidden,true);
 });
+
+test('the values rotation can pause, resume, and follow reduced motion',async()=>{
+ const doc=await load('about/index.html'),window=doc.defaultView,carousel=doc.querySelector('.values-carousel'),track=carousel.querySelector('.values-track'),button=carousel.querySelector('[data-motion-toggle]');
+ const timers=[],changes=[],preference={matches:false,addEventListener:(event,fn)=>changes.push(fn)};
+ Object.defineProperty(track,'clientWidth',{value:500});track.scrollTo=options=>{track.scrollLeft=options.left;};
+ carousel.getBoundingClientRect=()=>({top:0,bottom:300});
+ const app=await readFile(new URL('../public/rewrite/app.js',import.meta.url),'utf8');
+ vm.runInNewContext(app,{document:doc,window,location:{search:'',hash:''},matchMedia:()=>preference,innerWidth:1200,innerHeight:900,navigator:{},URL,URLSearchParams,Intl,FormData,AbortController,setTimeout,clearTimeout,setInterval:(fn,delay)=>{if(delay===7000)timers.push(fn);},queueMicrotask,performance:{now:()=>0},requestAnimationFrame:()=>0});
+ const advance=timers[0],selected=()=>[...carousel.querySelectorAll('[data-value-to]')].findIndex(dot=>dot.getAttribute('aria-pressed')==='true');
+ assert.equal(button.hidden,false);
+ advance();assert.equal(selected(),1);
+ button.click();assert.equal(button.textContent,'Play values carousel');
+ advance();assert.equal(selected(),1);
+ carousel.querySelector('[data-value-next]').click();assert.equal(selected(),2);
+ button.click();assert.equal(button.textContent,'Pause values carousel');
+ advance();assert.equal(selected(),3);
+ preference.matches=true;changes.forEach(fn=>fn());
+ advance();assert.equal(selected(),3);assert.equal(button.hidden,true);
+});
