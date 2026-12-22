@@ -28,7 +28,7 @@ export async function bundleStyles(){
 // Compiled Nuvio output depends only on upstream, patches and toolchain; styles are overlaid.
 async function coreKey(){
  const h=createHash('sha256').update(revision).update(process.version);
- for(const f of ['scripts/build-cinema.mjs','cinema/patches.mjs'])h.update(await readFile(join(root,f)));
+ for(const f of ['scripts/build-cinema.mjs','cinema/patches.mjs','cinema/audio.js'])h.update(await readFile(join(root,f)));
  return h.digest('hex');
 }
 
@@ -61,6 +61,7 @@ async function main(){
   // Tabs opened before the stylesheet rename still poll for cinema-mobile.css; keep it so they can update and reload.
   await writeFile(join(staging,'assets','cinema-mobile.css'),css);
   await cp(join(root,'scripts','cinema-live.js'),join(staging,'cinema-live.js'));
+  await cp(join(cinemaDir,'audio-worker.js'),join(staging,'audio-worker.js'));
   // Corresponding source: pinned upstream plus every downstream file (GPL-3.0).
   await cp(cinemaDir,join(source,'cinema-downstream','cinema'),{recursive:true});
   for(const name of ['build-cinema.mjs','cinema-live.js','cinema-cloudflare.mjs','cinema-dev.mjs'])await cp(join(root,'scripts',name),join(source,'cinema-downstream',name));
@@ -68,7 +69,7 @@ async function main(){
   const tree=execFileSync('git',['write-tree'],{cwd:source,encoding:'utf8'}).trim();
   run('git',['archive','--format=zip','--output='+join(staging,'source.zip'),tree],source);
   const cssHash=sha(css);
-  const appHash=sha(Buffer.concat([await readFile(join(staging,'app.bundle.js')),await readFile(join(staging,'nuvio.env.js')),await readFile(join(staging,'cinema-live.js'))]));
+  const appHash=sha(Buffer.concat([await readFile(join(staging,'app.bundle.js')),await readFile(join(staging,'nuvio.env.js')),await readFile(join(staging,'cinema-live.js')),await readFile(join(staging,'audio-worker.js'))]));
   await writeFile(join(staging,'version.json'),JSON.stringify({app:appHash,css:cssHash}));
   const html=await readFile(join(staging,'index.html'),'utf8');
   const stamped=html

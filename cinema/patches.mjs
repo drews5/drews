@@ -326,5 +326,27 @@ export const CINEMA_COMPAT_WARNING = "\\u26a0 May not play in this browser";
   // The add-on manager page bootstraps separately and otherwise renders raw string keys.
   ['async function bootstrapAddonRemoteMode() {\n  await renderAddonRemotePage();','async function bootstrapAddonRemoteMode() {\n  await I18n.init();\n  await renderAddonRemotePage();']
  ]));
+ const audioPath='js/ui/screens/player/cinemaAudio.js';
+ await writeFile(join(source,audioPath),await readFile(new URL('./audio.js',import.meta.url)));
+ files.push(audioPath,'js/core/util/cinemaBrowserPlayback.js');
+ const player='js/ui/screens/player/';
+ files.push(await edit(source,player+'playerVideoLifecycleHandlers.js',[
+  ['export function createPlayerVideoLifecycleHandlers(', 'import {discover} from "./cinemaAudio.js";\nexport function createPlayerVideoLifecycleHandlers('],
+  ['  const onLoadedMetadata = () => {','  const onLoadedMetadata = () => {\n    void discover(this, video, PlayerController).catch(() => {});']
+ ]));
+ files.push(await edit(source,player+'playerScreenMethods-60-get-audio-entries.js',[
+  [playbackImport,playbackImport+'\nimport {directTracks} from "./cinemaAudio.js";'],
+  ['    getAudioEntries() {','    getAudioEntries() {\n      const direct=directTracks(PlayerController.video);\n      if (direct) return direct;'],
+  ['label: display.label,\n        secondary: display.secondary,\n        selected: true,','label: track.language ? display.label : "Source default",\n        secondary: display.secondary,\n        selected: true,']
+ ]));
+ files.push(await edit(source,player+'playerScreenMethods-61-apply-audio-track.js',[
+  [playbackImport,playbackImport+'\nimport {selectDirect, trackNote} from "./cinemaAudio.js";'],
+  ['      if (Number.isFinite(selectedEntry.avplayAudioTrackIndex)) {',`      if (Number.isInteger(selectedEntry.cinemaIndex)) {
+        selectDirect(selectedEntry.cinemaIndex,rememberSelection);
+        return;
+      }
+      if (Number.isFinite(selectedEntry.avplayAudioTrackIndex)) {`],
+  ['const supportNotice = this.getAudioDialogSupportNotice();','const supportNotice = trackNote(PlayerController.video,entries) || this.getAudioDialogSupportNotice();']
+ ]));
  return files;
 }
