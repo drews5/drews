@@ -3,6 +3,7 @@
 // loudly instead of silently shipping an unpatched build.
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {patchInterface} from './interface.mjs';
 
 const PUBLISHABLE_KEY='sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN';
 
@@ -348,5 +349,6 @@ export const CINEMA_COMPAT_WARNING = "\\u26a0 May not play in this browser";
       if (Number.isFinite(selectedEntry.avplayAudioTrackIndex)) {`],
   ['const supportNotice = this.getAudioDialogSupportNotice();','const supportNotice = trackNote(PlayerController.video,entries) || this.getAudioDialogSupportNotice();']
  ]));
- return files;
+ files.push(...await patchInterface(source,(...args)=>edit(...args)));
+ return [...new Set(files)];
 }
