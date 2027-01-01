@@ -17,7 +17,7 @@ void main(){
  vec2 uv=gl_FragCoord.xy/size;float x=uv.x,y=1.-uv.y,aspect=size.x/size.y;
  float lag=sin(y*3.14159)*.16+y*.05,e=clamp(open*(1.+lag*open)-lag*(1.-open)*open*2.2,0.,1.06);
  float rest=smoothstep(1.1,1.5,aspect)*.072,w=max(.5*(1.-e),0.)*(1.-2.*rest)+rest,left=step(x,.5),m=mix(1.-x,x,left);
- float edge=smoothstep(w+.0035,w-.0005,m);if(edge<=0.||w<=.001){gl_FragColor=vec4(0.);return;}
+ float edge=smoothstep(w+.0035,w-.0005,m-.005*(1.-min(open*30.,1.)));if(edge<=0.||w<=.001){gl_FragColor=vec4(0.);return;}
  float s=m/max(w,.02)*.5;s=mix(1.-s,s,left);
  float folds=7.4*max(.62,aspect/1.6);
  float sway=.10*sin(y*2.6+s*5.+time*.35)+.05*y*sin(time*.52+s*9.);
