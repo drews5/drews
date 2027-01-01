@@ -9,7 +9,8 @@ export async function patchInterface(source,edit){
  const patch=async(...args)=>files.push(await edit(source,...args));
  await mkdir(join(source,'js/ui/cinema'),{recursive:true});
  await cp(join(resolve(import.meta.dirname),'ui','cinemaWeb.js'),join(source,'js/ui/cinema/cinemaWeb.js'));
- files.push('js/ui/cinema/cinemaWeb.js');
+ await cp(join(resolve(import.meta.dirname),'ui','glass.js'),join(source,'js/ui/cinema/glass.js'));
+ files.push('js/ui/cinema/cinemaWeb.js','js/ui/cinema/glass.js');
 
  // Home: one page that scrolls, with a featured title, Continue Watching, then the catalogs.
  const home='js/ui/screens/home/';
@@ -84,7 +85,23 @@ export function renderLegacySidebar({`]
   ['      const countryText = normalizeCountryLabel(','      const countryText = isCinemaWeb() ? "" : normalizeCountryLabel('],
   ['escapeHtml(t("detail.playFromBeginning", {}, "Play from Beginning"))','escapeHtml(isCinemaWeb() ? "Start over" : t("detail.playFromBeginning", {}, "Play from Beginning"))'],
   ['<button class="series-circle-btn focusable${this.isSavedInLibrary ? " is-library-selected" : ""}" data-action="toggleLibrary">','<button class="series-circle-btn focusable${this.isSavedInLibrary ? " is-library-selected" : ""}" data-action="toggleLibrary" aria-label="${this.isSavedInLibrary ? "Remove from library" : "Add to library"}">'],
+  ['                ${trailerButton}\n              </div>','                ${trailerButton}\n                ${isCinemaWeb() ? `<button class="series-circle-btn" type="button" data-cx-versions="open" aria-label="Choose a version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h10M18 6.500h2M4 12h2M10 12h10M4 17.500h8M16 17.500h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6.500" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="14" cy="17.500" r="2"/></svg></button>` : ""}\n              </div>'],
   ['export function createMetaDetailsScreenMethods07() {',`import { isCinemaWeb } from ${FROM};\n\nexport function createMetaDetailsScreenMethods07() {`]
+ ]);
+
+ // Play starts the first version this browser can decode; the list is one tap away.
+ const stream='js/ui/screens/stream/';
+ await patch(stream+'streamScreenMethods-03-mount.js',[
+  ['      this.autoPlayAttempted = returningFromPlayer;','      this.autoPlayAttempted = returningFromPlayer;\n      beginCinemaPlay(this, { back: Boolean(navigationContext?.isBackNavigation) });'],
+  ['import * as internals from "./streamScreen.js";',`import * as internals from "./streamScreen.js";\nimport { beginCinemaPlay } from ${FROM};`]
+ ]);
+ await patch(stream+'streamScreenMethods-05-maybe-auto-resume-stream.js',[
+  ['    maybeAutoPlayStream({ allLoaded = false } = {}) {','    maybeAutoPlayStream({ allLoaded = false } = {}) {\n      if (this.cxFinding && !this.autoResumeUiActive) return cinemaAutoPlay(this, allLoaded);'],
+  ['import * as internals from "./streamScreen.js";',`import * as internals from "./streamScreen.js";\nimport { cinemaAutoPlay } from ${FROM};`]
+ ]);
+ await patch(stream+'streamScreenMethods-09-render.js',[
+  ['      const routeContent = this.autoResumeUiActive\n        ? ""','      const routeContent = this.cxFinding\n        ? renderCinemaFinding(this, { logo, title, episode: [episodeLabel, subtitle].filter(Boolean).join("  ") })\n        : this.autoResumeUiActive\n        ? ""'],
+  ['import * as internals from "./streamScreen.js";',`import * as internals from "./streamScreen.js";\nimport { renderCinemaFinding } from ${FROM};`]
  ]);
 
  // Search: results are headed by kind, and the empty page offers things to watch.

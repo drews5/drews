@@ -46,7 +46,7 @@ export async function bundleStyles(){
 // Compiled Nuvio output depends only on upstream, patches and toolchain; styles are overlaid.
 async function coreKey(){
  const h=createHash('sha256').update(revision).update(process.version);
- for(const f of ['scripts/build-cinema.mjs','cinema/patches.mjs','cinema/interface.mjs','cinema/ui/cinemaWeb.js','cinema/audio.js'])h.update(await readFile(join(root,f)));
+ for(const f of ['scripts/build-cinema.mjs','cinema/patches.mjs','cinema/interface.mjs','cinema/ui/cinemaWeb.js','cinema/ui/glass.js','cinema/audio.js'])h.update(await readFile(join(root,f)));
  return h.digest('hex');
 }
 
@@ -78,6 +78,7 @@ async function main(){
   await writeFile(join(staging,'assets','cinema.css'),css);
   // Tabs opened before the stylesheet rename still poll for cinema-mobile.css; keep it so they can update and reload.
   await writeFile(join(staging,'assets','cinema-mobile.css'),css);
+  await cp(join(cinemaDir,'fonts'),join(staging,'assets','fonts'),{recursive:true});
   await cp(join(root,'scripts','cinema-live.js'),join(staging,'cinema-live.js'));
   await cp(join(cinemaDir,'audio-worker.js'),join(staging,'audio-worker.js'));
   // Corresponding source: pinned upstream plus every downstream file (GPL-3.0).

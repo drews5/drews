@@ -2,6 +2,8 @@
 // TVs never run any of this: every entry point checks isCinemaWeb() first.
 
 import { Router } from "../navigation/routerState.js";
+import { cinemaStreamCompatible } from "../../core/util/cinemaBrowserPlayback.js";
+import { getDepth, mixArt, openFrom, polishGlass, setDepth, showArt, startGlass } from "./glass.js";
 
 export function isCinemaWeb() {
   return Boolean(globalThis.document?.documentElement?.classList?.contains("cinema-web"));
@@ -46,22 +48,14 @@ function runtimeText(item) {
 
 const yearText = (item) => (String(item.releaseInfo || item.year || item.released || "").match(/\d{4}/) || [""])[0];
 
-// Metahub serves the same backdrop at 720p and 1080p. Use the larger one on large screens.
-function backdropUrl(url) {
-  const src = String(url || "");
-  return globalThis.innerWidth > 900 ? src.replace("/background/medium/", "/background/large/").replace(/\/t\/p\/w\d+\//, "/t/p/original/") : src;
-}
-
 function cardData(item, action) {
   return `data-action="${action}" data-item-id="${esc(item.id)}" data-item-type="${esc(item.type || "movie")}" data-item-title="${esc(item.name)}" data-poster-src="${esc(item.poster)}" data-backdrop-src="${esc(item.background || item.backdrop)}" data-addon-base-url="${esc(item.addonBaseUrl)}" data-addon-id="${esc(item.addonId)}" data-addon-name="${esc(item.addonName)}" data-catalog-type="${esc(item.catalogType || item.type || "movie")}"`;
 }
 
 function heroSlide(item, index) {
-  const backdrop = backdropUrl(item.background || item.backdrop);
   const facts = [genreText(item), yearText(item), runtimeText(item), item.imdbRating ? `IMDb ${item.imdbRating}` : ""].filter(Boolean);
   return `
-    <article class="cx-slide" aria-label="${esc(item.name)}">
-      <img class="cx-slide-bg" src="${esc(backdrop)}" alt="" decoding="async" ${index ? 'loading="lazy"' : 'fetchpriority="high"'}>
+    <article class="cx-slide" aria-label="${esc(item.name)}" data-art="${esc(item.background || item.backdrop)}">
       <div class="cx-slide-copy">
         ${item.logo ? `<img class="cx-logo" src="${esc(item.logo)}" alt="${esc(item.name)}" decoding="async"><h2 class="cx-slide-title" hidden>${esc(item.name)}</h2>` : `<h2 class="cx-slide-title">${esc(item.name)}</h2>`}
         <p class="cx-facts">${facts.map((fact) => `<span>${esc(fact)}</span>`).join("")}</p>
@@ -84,7 +78,7 @@ export function renderCinemaHero(candidates = []) {
   return `
     <section class="cx-hero" id="cxHero" aria-label="Featured">
       <div class="cx-slides">${ordered.map(heroSlide).join("")}</div>
-      ${ordered.length > 1 ? `<div class="cx-dots">${ordered.map((item, index) => `<button type="button" class="${index ? "" : "is-on"}" data-cx-go="${index}" aria-label="Show ${esc(item.name)}"></button>`).join("")}</div>` : ""}
+      ${ordered.length > 1 ? `<div class="cx-tray" role="group" aria-label="Featured titles">${ordered.map((item, index) => `<button type="button" class="${index ? "" : "is-on"}" data-cx-go="${index}" aria-label="Show ${esc(item.name)}"><img src="${esc(item.poster)}" alt="" decoding="async"></button>`).join("")}</div>` : ""}
     </section>`;
 }
 
@@ -170,9 +164,144 @@ function checkLogo(img) {
   copy.src = readableLogo(src);
 }
 
-function updateDots(track) {
-  const index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-  track.parentElement?.querySelectorAll(".cx-dots button").forEach((dot, i) => dot.classList.toggle("is-on", i === index));
+const shown = (id) => {
+  const node = document.getElementById(id);
+  return node?.childElementCount && getComputedStyle(node).display !== "none" ? node : null;
+};
+
+// The featured slides and the artwork move together, so a swipe mixes one film into the next.
+function followSlides(track) {
+  const slides = [...track.children];
+  const at = track.scrollLeft / Math.max(1, track.clientWidth);
+  const index = Math.round(at);
+  track.parentElement?.querySelectorAll(".cx-tray button").forEach((button, i) => button.classList.toggle("is-on", i === index));
+  const first = Math.max(0, Math.min(slides.length - 1, Math.floor(at)));
+  const mix = at - first;
+  slides.forEach((slide, i) => slide.style.setProperty("--cx-away", Math.min(1, Math.abs(i - at)).toFixed(3)));
+  if (mix < 0.01 || !slides[first + 1]) showArt(slides[index]?.dataset.art, { ms: 200 });
+  else mixArt(slides[first].dataset.art, slides[first + 1].dataset.art, mix);
+}
+
+const heroArt = () => {
+  const track = document.querySelector("#home .cx-slides");
+  return track?.children[Math.round(track.scrollLeft / Math.max(1, track.clientWidth))]?.dataset.art || "";
+};
+
+// While browsing, the room takes the colors of the row in front of you.
+function rowArt() {
+  const middle = innerHeight * 0.45;
+  for (const row of document.querySelectorAll("#home .home-row")) {
+    const box = row.getBoundingClientRect();
+    if (box.bottom < middle) continue;
+    const track = row.querySelector(".home-track");
+    const card = [...(track?.children || [])].find((node) => node.getBoundingClientRect().right > 60);
+    return card?.querySelector("img")?.currentSrc || card?.dataset.posterSrc || "";
+  }
+  return "";
+}
+
+let rowTimer = 0;
+function homeScrolled(main) {
+  const hero = main.querySelector(".cx-hero");
+  const reach = Math.max(200, (hero?.offsetHeight || 500) * 0.62);
+  setDepth(hero ? main.scrollTop / reach : 1);
+  clearTimeout(rowTimer);
+  if (main.scrollTop < reach * 0.6) return showArt(heroArt());
+  rowTimer = setTimeout(() => shown("home") && getDepth() > 0.9 && showArt("", { soft: rowArt(), ms: 1100 }), 140);
+}
+
+const cssUrl = (node) => (node?.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1] || "";
+
+// Runs after any screen renders: picks the artwork and how far into the background it sits.
+function syncScreen() {
+  polishGlass();
+  const route = ["player", "stream", "detail", "home"].find(shown) || "other";
+  document.documentElement.dataset.cxRoute = route;
+  if (route === "home") {
+    const main = document.querySelector("#home .home-main");
+    if (main?.querySelector(".cx-hero")) homeScrolled(main);
+  } else if (route === "detail") {
+    const art = cssUrl(document.querySelector("#detail .series-detail-backdrop"));
+    if (art) showArt(art);
+    const content = document.querySelector("#detail .series-detail-content");
+    setDepth(content ? content.scrollTop / (innerHeight * 0.55) : 0);
+  } else if (route === "stream") {
+    const art = cssUrl(document.querySelector("#stream .stream-route-backdrop"));
+    if (art) showArt(art);
+    setDepth(0);
+  } else if (route === "other") setDepth(1);
+  const scroller = [...document.querySelectorAll(".home-main, main, .series-detail-content, .seeall-shell, .settings-content")].find((node) => node.getClientRects().length);
+  document.documentElement.toggleAttribute("data-cx-edge", scroller?.scrollTop > 30 && scroller.clientHeight > innerHeight * 0.7);
+  slidePill();
+}
+
+// The selected tab is one piece of glass that slides to where you went.
+let pillFrom = null;
+function slidePill() {
+  const item = [...document.querySelectorAll(".root-sidebar-legacy .home-nav-item.selected")].find((node) => node.offsetWidth);
+  if (!item) return;
+  const at = item.offsetLeft;
+  if (pillFrom !== null && pillFrom.at !== at && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    item.animate(
+      { transform: [`translateX(${pillFrom.at - at}px) scaleX(${pillFrom.width / item.offsetWidth})`, "none"] },
+      { duration: 420, easing: "cubic-bezier(.3, 1.25, .4, 1)", pseudoElement: "::before" }
+    );
+  }
+  pillFrom = { at, width: item.offsetWidth };
+}
+
+/* ---------- One-tap play ---------- */
+
+const playable = (stream) =>
+  Boolean(stream?.url || stream?.ytId || stream?.clientResolve || stream?.raw?.clientResolve) &&
+  !stream.externalUrl && !stream.raw?.externalUrl && !stream.partyShared &&
+  !["NOT_CACHED", "CHECKING", "UNKNOWN"].includes(String(stream.debridCacheStatus?.state || "").toUpperCase()) &&
+  cinemaStreamCompatible(stream);
+
+export function beginCinemaPlay(screen, { back }) {
+  clearTimeout(screen.cxTimer);
+  clearTimeout(screen.cxGiveUp);
+  screen.cxFinding = isCinemaWeb() && !back && !screen.params?.manualSelection;
+  // Leaving the player lands on the title page, not on a list of files.
+  if (isCinemaWeb() && back && !screen.params?.manualSelection) setTimeout(() => shown("stream") && history.back(), 0);
+  if (screen.cxFinding) screen.cxGiveUp = setTimeout(() => showCinemaVersions(screen), 25000);
+}
+
+export function showCinemaVersions(screen) {
+  clearTimeout(screen.cxTimer);
+  clearTimeout(screen.cxGiveUp);
+  if (!screen.cxFinding) return;
+  screen.cxFinding = false;
+  screen.autoPlayAttempted = true;
+  screen.params = { ...screen.params, manualSelection: true };
+  if (shown("stream")) screen.requestRender?.({ delayMs: 0 });
+}
+
+// Your add-ons already sort their results, so the first one this browser can decode is the best one.
+// Slower add-ons get a moment to answer before it starts.
+export function cinemaAutoPlay(screen, allLoaded) {
+  if (!screen.cxFinding || screen.autoPlayAttempted) return;
+  clearTimeout(screen.cxTimer);
+  const start = () => {
+    if (!screen.cxFinding || screen.autoPlayAttempted || !shown("stream")) return;
+    const pick = (screen.getFilteredStreams?.() || screen.streams || []).find(playable);
+    if (!pick) return allLoaded && showCinemaVersions(screen);
+    clearTimeout(screen.cxGiveUp);
+    screen.autoPlayAttempted = true;
+    void screen.playStream(pick.id);
+  };
+  if (allLoaded) setTimeout(start, 0);
+  else if ((screen.streams || []).some(playable)) screen.cxTimer = setTimeout(start, 2500);
+}
+
+export function renderCinemaFinding(screen, { logo, title, episode }) {
+  return `
+    <div class="cx-finding">
+      ${logo ? `<img class="stream-route-logo" src="${esc(logo)}" alt="${esc(title)}">` : `<h1 class="cx-slide-title">${esc(title)}</h1>`}
+      ${episode ? `<p class="cx-finding-episode">${esc(episode)}</p>` : ""}
+      <div class="cx-finding-pill" role="status"><i></i>Starting the best version</div>
+      <button type="button" class="cx-finding-more" data-cx-versions="list">Choose a version</button>
+    </div>`;
 }
 
 function updatePager(track) {
@@ -191,25 +320,51 @@ if (isCinemaWeb()) {
   }, true);
   document.addEventListener("scroll", (event) => {
     const node = event.target;
-    if (node?.matches?.(".cx-slides")) updateDots(node);
+    if (node?.clientHeight > innerHeight * 0.7) document.documentElement.toggleAttribute("data-cx-edge", node.scrollTop > 30);
+    if (node?.matches?.(".cx-slides")) followSlides(node);
     else if (node?.matches?.(".home-track, .search-results-track")) updatePager(node);
-    else if (node?.matches?.(".series-detail-content")) node.parentElement.style.setProperty("--cx-scroll", `${node.scrollTop}px`);
-    else if (node?.matches?.(".home-main")) node.parentElement?.classList.toggle("cx-scrolled", node.scrollTop > 24);
+    else if (node?.matches?.(".series-detail-content")) setDepth(node.scrollTop / (innerHeight * 0.55));
+    else if (node?.matches?.("#home .home-main")) homeScrolled(node);
   }, true);
+  // A poster opens out of where it sits. Nuvio navigates on pointer-up, so this has to run just before it.
+  let press = null;
+  document.addEventListener("pointerdown", (event) => (press = { x: event.clientX, y: event.clientY, at: event.timeStamp }), true);
+  document.addEventListener("pointerup", (event) => {
+    const card = event.button === 0 && event.target?.closest?.('.home-poster-card[data-action="openDetail"], .search-result-card[data-action="openDetail"]');
+    if (!card || !press || event.timeStamp - press.at > 450 || Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) return;
+    const { itemId = "", posterSrc, backdropSrc } = card.dataset;
+    const art = backdropSrc || (/^tt\d+$/.test(itemId) ? `https://images.metahub.space/background/medium/${itemId}/img` : "");
+    openFrom(card.querySelector(".home-poster-frame, .search-result-poster-wrap"), card.querySelector("img")?.currentSrc || posterSrc, art);
+  }, true);
+  const begin = () => {
+    startGlass();
+    let queued = 0;
+    const queue = () => queued || (queued = requestAnimationFrame(() => ((queued = 0), syncScreen())));
+    new MutationObserver(queue).observe(document.getElementById("app") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    queue();
+  };
+  if (document.body) begin();
+  else addEventListener("DOMContentLoaded", begin);
   document.addEventListener("pointerover", (event) => {
     const track = event.target?.closest?.(".home-row, .search-results-row")?.querySelector(".home-track, .search-results-track");
     if (track) updatePager(track);
   });
   document.addEventListener("click", (event) => {
-    const button = event.target?.closest?.("[data-cx-go], [data-cx-page], #cxBack");
+    const button = event.target?.closest?.("[data-cx-go], [data-cx-page], [data-cx-versions], #cxBack");
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     if (button.id === "cxBack") return history.back();
+    if (button.dataset.cxVersions) {
+      const screen = Router.getCurrentScreen?.();
+      return button.dataset.cxVersions === "list" ? showCinemaVersions(screen) : void screen?.playDefaultFromHero?.({ manualSelection: true });
+    }
     const smooth = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
     if (button.dataset.cxGo) {
       const track = button.closest(".cx-hero").querySelector(".cx-slides");
-      track.scrollTo({ left: Number(button.dataset.cxGo) * track.clientWidth, behavior: smooth });
+      const slide = track.children[Number(button.dataset.cxGo)];
+      track.scrollTo({ left: slide.offsetLeft, behavior: "instant" });
+      if (smooth === "smooth") slide.firstElementChild.animate({ opacity: [0, 1], transform: ["translateY(14px)", "none"] }, { duration: 420, easing: "ease-out" });
     } else {
       const track = button.parentElement.querySelector(".home-track, .search-results-track");
       track.scrollBy({ left: Number(button.dataset.cxPage) * track.clientWidth * 0.85, behavior: smooth });
