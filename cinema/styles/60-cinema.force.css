@@ -544,3 +544,37 @@
   }
 }
 .cinema-web #app #settings :is(.settings-group-card, .settings-account-card) { background: #161619; border: 0; border-radius: 12px; box-shadow: none; }
+
+/* ---------- Sign in ---------- */
+.cinema-web #app #account:has(.qr-layout) { background: var(--cinema-bg); overflow: hidden auto; }
+.cinema-web #app #account .qr-layout {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 0; width: 100%; height: auto; min-height: 100dvh; margin: 0; padding: 72px 24px 40px; background: none; font-family: var(--cinema-font);
+  &::before, &::after { content: none; }
+  & .qr-left-panel { position: static; display: block; flex: none; width: 100%; max-width: 360px; height: auto; min-height: 0; margin: 0 0 24px; padding: 0; background: none; border: 0; text-align: left; }
+  & .qr-brand-lockup { position: static; display: block; width: 100%; max-width: none; height: auto; margin: 0 0 22px; padding: 0; transform: none; text-align: left; }
+  & .qr-copy-block { width: 100%; }
+  & .qr-card :is(img, canvas, svg) { max-width: 220px; max-height: 220px; }
+  & .qr-code-frame { max-width: 240px; max-height: 240px; }
+  & .qr-brand-lockup img { display: none; }
+  & .qr-brand-lockup::after { content: "Drew\2019s Cinema"; display: block; font: 700 19px/1.2 var(--cinema-font); letter-spacing: -.02em; color: var(--cinema-text); text-align: left; }
+  & .qr-copy-block { margin: 0; padding: 0; max-width: none; }
+  & .qr-title { margin: 0; font: 700 32px/1.15 var(--cinema-font); letter-spacing: -.02em; text-align: left; }
+  & .qr-description { margin: 8px 0 0; max-width: none; font: 400 15px/1.5 var(--cinema-font); color: var(--cinema-text-muted); text-align: left; }
+  & .qr-card-panel { position: static; display: block; flex: none; width: 100%; max-width: 360px; height: auto; min-height: 0; margin: 0; padding: 0; background: none; border: 0; }
+  & .qr-card { width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  & :is(.qr-card-header, .qr-login-instruction) { display: none; }
+  & .qr-email-form { display: flex; flex-direction: column; gap: 0; width: 100%; margin: 0; }
+  & .qr-input-label { margin: 0 0 6px; font: 500 14px/1.4 var(--cinema-font); color: #d6d6da; text-align: left; }
+  & .qr-auth-input { width: 100%; height: 48px; margin: 0 0 16px; padding: 0 14px; border: 1px solid #3a3a42; border-radius: var(--cx-radius); background: #161619; color: #fff; font: 400 16px/1.3 var(--cinema-font); box-shadow: none; outline: 0; transform: none; }
+  & .qr-auth-input::placeholder { color: #85858e; opacity: 1; }
+  & .qr-auth-input:focus { border-color: #fff; background: #161619; color: #fff; }
+  & .qr-action-btn { display: grid; place-items: center; width: 100%; height: 48px; min-height: 0; margin: 0; padding: 0 16px; border: 0; border-radius: var(--cx-radius); background: var(--cx-surface); color: #fff; font: 600 15px/1.2 var(--cinema-font); box-shadow: none; transform: none; cursor: pointer; }
+  & .qr-action-btn:hover { background: var(--cx-raised); }
+  & .qr-action-btn-primary { margin-top: 4px; background: #fff; color: #0e0e10; }
+  & .qr-action-btn-primary:hover { background: #d9d9de; }
+  & .qr-terms { display: block; margin: 12px 0 24px; font: 400 13px/1.5 var(--cinema-font); color: #85858e; text-align: left; }
+  & .qr-terms-link { display: inline; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: #d6d6da; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  & .qr-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin: 0; }
+  & .qr-server-menu-trigger { position: absolute; top: calc(10px + var(--cinema-safe-top)); right: max(8px, calc(var(--cinema-gutter) - 12px)); left: auto; width: 44px; height: 44px; margin: 0; border: 0; border-radius: 50%; background: none; color: var(--cinema-text-muted); font-size: 22px; cursor: pointer; }
+}
+.cinema-web.cx-keys #app #account .focusable:focus { outline: 3px solid #fff; outline-offset: 3px; }
