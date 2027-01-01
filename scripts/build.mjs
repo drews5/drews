@@ -12,6 +12,8 @@ import {applyEdits} from '../public/rewrite/admin-runtime.js';
 import {identifyCollections,managedVersion,adminSourceName,legacyReferences} from '../public/rewrite/content-collections.js';
 import {sharedBinding} from '../public/rewrite/shared-content.js';
 import {assignAdminIdentity} from '../source/lib/admin-identity.mjs';
+import {buildReviews} from '../source/reviews/pages.mjs';
+import {demoRobots} from '../source/lib/production-export.mjs';
 const root=resolve(import.meta.dirname,'..'),out=join(process.env.RWIP_TEST_BUILD_ROOT||root,'_site'),origin='https://drews.click';
 execFileSync('python3',[join(root,'source/build.py')],{stdio:'inherit'});
 const pages=JSON.parse(await readFile(join(root,'source/pages.json'),'utf8'));
@@ -88,7 +90,15 @@ for(const [route,template] of Object.entries(pages)){
  await mkdir(resolve(file,'..'),{recursive:true});await writeFile(file,html);
 }
 await writeFile(join(out,'rewrite/admin-pages.json'),JSON.stringify(pageDirectory));
-await cp(join(out,'rewrite/404.html'),join(out,'404.html'));
-await cp(join(out,'rewrite/sitemap.xml'),join(out,'sitemap.xml'));
-await cp(join(out,'rewrite/robots.txt'),join(out,'robots.txt'));
+// The demo stays reachable but out of search results. The nonprofit export removes this tag.
+async function hideDemo(dir){
+ for(const entry of await readdir(dir,{withFileTypes:true})){
+  const file=join(dir,entry.name);if(entry.isDirectory()){await hideDemo(file);continue;}
+  if(!entry.name.endsWith('.html'))continue;
+  const html=await readFile(file,'utf8');
+  if(!/<meta name="robots"/i.test(html))await writeFile(file,html.replace('</title>','</title>'+demoRobots));
+ }
+}
+await hideDemo(join(out,'rewrite'));
+await buildReviews(root,out,{offline:!!process.env.SKIP_LIVE_CONTENT});
 console.log(`Built ${Object.keys(pages).length} pages and aliases under /rewrite/.`);

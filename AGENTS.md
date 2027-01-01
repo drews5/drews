@@ -13,7 +13,7 @@ This repository is the source of truth for Drew's project website. Host it on Gi
 - Forms submit through the existing verified FormSubmit account. Donations open Donorbox directly. Never send real test form submissions or payments.
 - Before updating main, read the current branch head and preserve other projects and concurrent changes.
 - Keep DNS on Spaceship pointing to GitHub Pages. Never restore the former ChatGPT custom-domain mapping.
-- Future project pages belong in `public/<project>/` with links from `public/index.html`.
+- Future project pages belong in `public/p/<project>/` with `noindex` and a link from `public/p/projects/index.html`. Never link a project from the public review pages, sitemap or robots.txt.
 
 ## Nonprofit production export
 
@@ -29,7 +29,19 @@ This repository is the source of truth for Drew's project website. Host it on Gi
 - `source/lib/admin-identity.mjs` assigns legacy IDs and semantic keys. Preserve stable keys when changing templates so saved text, link, image, header, and footer edits survive future builds. Do not apply an edit to a different element if its key disappears.
 - Canonical pages automatically enter the editor directory, get an unedited admin-source JSON snapshot, and inherit shared settings plus header/footer edits. Preserve this behavior when adding pages.
 
-## Portfolio homepage
+## Review site (homepage)
 
-- `public/index.html` and `public/portfolio.css` implement the minimal centered personal portfolio. Keep its typography and styles separate from Re-Write It.
-- Watertown Players and Emploid currently have empty password-screen placeholders. No passwords are configured and no private content exists behind them. Do not treat `public/locked.js` as authentication or publish confidential content through these static pages.
+- The homepage, `/film/`, `/theater/` and `/about/` are Drew's film and theater reviews. `source/reviews/pages.mjs` writes them during `npm run build`. Run `npm run reviews` for a quick preview build of only these pages.
+- Never write or change Drew's opinions, ratings or quotes. Reviews come from his Letterboxd feed and from `reviews/*.md`. Keep his wording, including lowercase.
+- `source/reviews/ratings.json` holds his full Letterboxd rating history. New ratings and reviews arrive from the feed at build time. `/reviews.json` on the live site is how older feed entries are kept, so do not remove it.
+- `source/reviews/films.json` adds checked facts (director, release date, length, screen shape) by Letterboxd slug. Leave a field out if it isn't confirmed.
+- A Letterboxd outage must not fail the build, because other projects publish from it.
+- `source/reviews/art.py` draws the curtain art and share images with Pillow. `curtain.js` draws the moving homepage version with the same maths.
+- Do not add movie posters, aggregator logos, or claims of certification.
+
+## Hidden projects
+
+- `/p/projects/` is the old pixel-folder project list (`public/p/projects/`). Projects live under `/p/<name>/`. Old addresses such as `/c/` and `/list/` redirect and keep their query string.
+- `/p/` itself, `/p/version.json` and `/p/brief.json` belong to the Projector Wake Android app. Do not move them.
+- `/rewrite/` and `/cinema/` stay at their own addresses because other services depend on them. `/p/rewrite/` and `/p/cinema/` redirect there.
+- Hidden means unlisted, not private. Watertown Players and Emploid are empty password-screen placeholders with no password and no content behind them. Do not treat `locked.js` as authentication or publish confidential content through these static pages.

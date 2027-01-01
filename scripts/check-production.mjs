@@ -10,6 +10,7 @@ async function visit(dir){
   if(!item.name.endsWith('.html'))continue;
   const html=await readFile(file,'utf8');pages++;
   assert(!html.includes('https://drews.click/rewrite'),'Demo URL in production HTML: '+file);
+  assert(!html.includes('data-demo'),'Demo noindex tag in nonprofit export: '+file);
   assert(!html.includes('portfolio.css'),'Portfolio leaked into nonprofit export');
   const {document}=parseHTML(html),canonical=document.querySelector('link[rel=canonical]');
   if(canonical)assert.equal(new URL(canonical.href).origin,productionOrigin);

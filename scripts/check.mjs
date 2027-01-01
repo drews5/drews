@@ -13,7 +13,7 @@ async function visit(dir){for(const item of await readdir(dir,{withFileTypes:tru
   try{await access(target);}catch{await access(join(target,'index.html'));}references++;
  }
  for(const match of html.matchAll(/\bsrcset="([^"]+)"/g))for(const part of match[1].split(',')){
-  const url=part.trim().split(/\s+/)[0];if(url.startsWith('/')){assert(url.startsWith('/rewrite/'));await access(join(root,url));references++;}
+  const url=part.trim().split(/\s+/)[0];if(url.startsWith('/')){if(path.startsWith(join(root,'rewrite')+'/'))assert(url.startsWith('/rewrite/'));await access(join(root,url));references++;}
  }
 }}
 await visit(root);assert(count>=30);assert.equal((await readFile(join(root,'CNAME'),'utf8')).trim(),'drews.click');

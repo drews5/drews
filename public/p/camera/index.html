@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000">
+<meta name="robots" content="noindex">
+<title>Camera</title>
+<style>
+*{box-sizing:border-box}html{background:black;color:#e1e1e1;font:100% system-ui,sans-serif;color-scheme:dark}
+body{margin:0;padding:max(18px,env(safe-area-inset-top)) 5vw max(18px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,input{background:#101010;color:inherit;border:1px solid #777;border-radius:15px;font:600 1.25rem system-ui;min-height:54px;padding:.55em .85em;touch-action:manipulation}
+button{cursor:pointer}button:hover{background:#202020}button:active{background:#333}
+:focus-visible{outline:4px solid white;outline-offset:4px}
+section,form{min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.25rem}
+#home button{display:flex;align-items:center;gap:1em;width:min(100%,26rem);padding:1.2em;font-size:clamp(1.7rem,7vw,2.3rem);border-radius:24px;letter-spacing:-.035em}
+svg{width:1.25em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;flex:none}
+form>*{width:min(100%,24rem)}label{font-size:1.8rem;font-weight:600}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+header{min-height:60px}nav button{min-width:60px}
+/* Receiver controls float above the reading surface without taking up space. */
+#fontSize,#fontUnit,#resetWindow,#blackoutButton,.window-handle{display:none}
+.receiving{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;background:#000}
+.receiving header{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);z-index:5;min-height:0;justify-content:center;gap:5px;padding:6px;background:#151515;border:1px solid #666;border-radius:15px;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.receiving header:has(:focus-visible),.receiving.controls-visible header{opacity:1;pointer-events:auto}
+.receiving header button,.receiving header input{font-size:1rem;min-height:44px;padding:.32em .55em;border-radius:10px}
+.receiving nav{justify-content:center;gap:4px;flex-wrap:nowrap}
+.receiving nav button{min-width:44px}
+.receiving #fontSize{display:block;width:66px;text-align:center}
+.receiving #fontUnit,.receiving #resetWindow,.receiving #blackoutButton{display:block}
+#blackoutScreen{position:fixed;inset:0;z-index:2147483647;background:#000;outline:none;cursor:none;touch-action:none;overscroll-behavior:none}
+#blackoutScreen:focus-visible{outline:none}
+.receiving #readingWindow{position:absolute;min-width:0;min-height:0;outline:1px solid transparent;outline-offset:0;touch-action:auto}
+.receiving.controls-visible #readingWindow,.receiving #readingWindow:has(.window-handle:focus-visible){outline-color:#777}
+.receiving #stage{position:absolute;inset:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:clamp(3px,1vw,14px);gap:.5rem}
+.receiving #stage::-webkit-scrollbar{display:none}
+.receiving #stage.reading{display:block;text-align:left;padding:clamp(3px,1vw,14px)}
+.receiving :is(#message,.loop-copy){min-width:0;overflow-wrap:anywhere}
+/* Keep both copies identical with a single line of breathing room at the seam. */
+.receiving #stage.reading :is(#message,.loop-copy){display:flow-root;overflow-anchor:none}
+.receiving #stage.reading .loop-copy{margin-top:clamp(8px,.65em,32px);pointer-events:none;user-select:none}
+.receiving #stage.reading{overflow-anchor:none;scroll-behavior:auto}
+.receiving .window-handle{display:block;position:absolute;z-index:3;opacity:0;pointer-events:none;touch-action:none;user-select:none;transition:opacity .18s ease}
+.receiving.controls-visible .window-handle,.receiving .window-handle:focus-visible{opacity:1;pointer-events:auto}
+.receiving .move-handle{top:0;left:50%;transform:translate(-50%,-50%);padding:5px 12px;min-height:24px;background:#222;border:1px solid #888;border-radius:7px;cursor:move;color:#ddd;font:600 12px system-ui}
+.receiving .corner{width:30px;height:30px;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent}
+.receiving .corner:after{content:"";position:absolute;inset:7px;border:3px solid #aaa}
+.receiving .nw{top:0;left:0;cursor:nwse-resize}.receiving .nw:after{border-right:0;border-bottom:0}
+.receiving .ne{top:0;right:0;cursor:nesw-resize}.receiving .ne:after{border-left:0;border-bottom:0}
+.receiving .sw{bottom:0;left:0;cursor:nesw-resize}.receiving .sw:after{border-right:0;border-top:0}
+.receiving .se{bottom:0;right:0;cursor:nwse-resize}.receiving .se:after{border-left:0;border-top:0}
+@media (pointer:coarse){.receiving .corner{width:38px;height:38px}.receiving .move-handle{min-height:36px;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.receiving .window-handle,.receiving header{transition:none}}
+#scrollToggle{font-size:1.05rem;min-height:54px;white-space:nowrap}
+.receiving #timer:empty,.receiving #hint:empty{display:none}
+#stage{min-height:calc(100svh - 140px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;text-align:center}
+video{width:100%;max-height:48svh;object-fit:contain;border-radius:14px}
+#message{font-size:clamp(2rem,7vw,5rem);font-weight:550;line-height:1.22;letter-spacing:-.025em;overflow-wrap:anywhere}
+#message.count{font-size:min(40vw,32svh)}
+#timer{font-size:clamp(2rem,8vw,6rem);font-variant-numeric:tabular-nums}
+#stage.reading{align-items:stretch;justify-content:flex-start;text-align:left;padding:1.5rem 0}
+.reading :is(#message,.loop-copy){white-space:normal;line-height:1.45;font-size:var(--font-size,30pt);font-weight:450;letter-spacing:normal}
+.reading :is(#message,.loop-copy)>*:first-child{margin-top:0}
+.reading :is(#message,.loop-copy)>*:last-child{margin-bottom:0}
+.reading :is(#message,.loop-copy) p,.reading :is(#message,.loop-copy) ul,.reading :is(#message,.loop-copy) ol,.reading :is(#message,.loop-copy) pre,.reading :is(#message,.loop-copy) blockquote,.reading :is(#message,.loop-copy) table{margin:0 0 .85em}
+.reading :is(#message,.loop-copy) h1,.reading :is(#message,.loop-copy) h2,.reading :is(#message,.loop-copy) h3,.reading :is(#message,.loop-copy) h4,.reading :is(#message,.loop-copy) h5,.reading :is(#message,.loop-copy) h6{font-weight:750;line-height:1.24;margin:1em 0 .4em}
+.reading :is(#message,.loop-copy) h1{font-size:1.4em}.reading :is(#message,.loop-copy) h2{font-size:1.25em}.reading :is(#message,.loop-copy) h3{font-size:1.13em}.reading :is(#message,.loop-copy) h4,.reading :is(#message,.loop-copy) h5,.reading :is(#message,.loop-copy) h6{font-size:1em}
+.reading :is(#message,.loop-copy) strong{font-weight:750;color:#f3f3f3}
+.reading :is(#message,.loop-copy) ul,.reading :is(#message,.loop-copy) ol{padding-left:1.4em}
+.reading :is(#message,.loop-copy) li{margin:.28em 0}
+.reading :is(#message,.loop-copy) li p{margin:.22em 0}
+.reading :is(#message,.loop-copy) code{font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#181818;border-radius:.14em;padding:.08em .2em}
+.reading :is(#message,.loop-copy) pre{background:#141414;border:1px solid #333;border-radius:.3em;padding:.5em;white-space:pre-wrap;overflow-wrap:anywhere}
+.reading :is(#message,.loop-copy) pre code{background:none;padding:0}
+.reading :is(#message,.loop-copy) blockquote{border-left:.12em solid #888;padding-left:.6em;color:#d4d4d4}
+.reading :is(#message,.loop-copy) table{width:100%;border-collapse:collapse;table-layout:fixed}
+.reading :is(#message,.loop-copy) th,.reading :is(#message,.loop-copy) td{border-bottom:1px solid #555;text-align:left;padding:.35em .25em;overflow-wrap:anywhere}
+.reading :is(#message,.loop-copy) th{font-weight:750}
+.reading :is(#message,.loop-copy) a{color:inherit;text-decoration:underline;text-underline-offset:.16em}
+.reading :is(#message,.loop-copy) hr{border:0;border-top:1px solid #666;margin:.8em 0}
+small,output{font-size:1.2rem;line-height:1.45}output:empty{display:none}
+
+.sending #stage{min-height:0;height:calc(100dvh - 122px - env(safe-area-inset-bottom));gap:.65rem;padding-top:.7rem}
+.sending video{flex:1;min-height:80px;max-height:none;background:#080808}
+.sending #message,.sending #timer{font-size:clamp(1.2rem,4vw,1.65rem)}
+.sending #message:empty,.sending #timer:empty,.sending #hint:empty{display:none}
+#capture{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:.4em;flex:none;background:#eee;color:#070707;font-weight:750;font-size:clamp(1.75rem,7vw,3.8rem);width:100%;min-height:clamp(96px,18dvh,175px);padding:.3em;border:0;border-radius:24px}
+#capture:disabled{background:#aaa}
+#capture:active{background:#bbb}
+@media(orientation:landscape) and (max-height:550px){
+.sending #stage{display:grid;grid-template-columns:55% 1fr;grid-template-rows:repeat(5,auto);height:calc(100dvh - 104px)}
+.sending video{grid-column:1;grid-row:1/6;height:100%}
+.sending #stage>*:not(video){grid-column:2}
+#capture{font-size:1.7rem}
+}
+</style>
+<main>
+<section id="home">
+<button id="sender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h3.5L8.5 4h7l2 2.5H21q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>Sender</button>
+<button id="receiver"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M12 18v3m-5 0h10M7 9h10M7 12.5h6"/></svg>Receiver</button>
+</section>
+<form id="setup" hidden>
+<label for="code">Device setup</label>
+<input id="code" required placeholder="Access code" type="password" autocomplete="off" maxlength="32">
+<output id="warning"></output>
+<button>Connect</button><button type="button" id="back">Back</button>
+</form>
+<div id="app" hidden>
+<header><button id="exit">Back</button><nav id="resize" aria-label="Text size"><button id="less" aria-label="Smaller text">A−</button><input id="fontSize" inputmode="numeric" type="number" min="1" max="1000" step="1" aria-label="Font size in points"><span id="fontUnit" aria-hidden="true">pt</span><button id="more" aria-label="Larger text">A+</button></nav>
+<button id="scrollToggle" hidden>Pause scroll</button><button id="resetWindow" aria-label="Reset reading window position and size">Reset window</button><button id="blackoutButton" aria-label="Black screen for sixty seconds">Black screen · 1 min</button><button id="flip">Flip camera</button></header>
+<div id="readingWindow"><div id="stage">
+<video muted playsinline autoplay hidden></video>
+<div id="message" role="status" aria-atomic="true" tabindex="-1"></div>
+<div id="timer" role="timer"></div>
+<small id="hint"></small>
+<button id="retry" hidden>Retry last photo</button>
+<button id="capture" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h3.5L8.5 4h7l2 2.5H21q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg><span id="label">Take photo</span></button>
+</div>
+<button class="window-handle move-handle" data-mode="move" aria-label="Move reading window">Move</button>
+<button class="window-handle corner nw" data-mode="nw" aria-label="Resize top left"></button>
+<button class="window-handle corner ne" data-mode="ne" aria-label="Resize top right"></button>
+<button class="window-handle corner sw" data-mode="sw" aria-label="Resize bottom left"></button>
+<button class="window-handle corner se" data-mode="se" aria-label="Resize bottom right"></button>
+</div>
+</div>
+<div id="blackoutScreen" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Screen blanked for one minute. Press Escape to return early."></div>
+</main>
+<script type="module" src="./wave.js?v=10"></script>
+</html>

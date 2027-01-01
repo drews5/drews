@@ -1,6 +1,6 @@
 # drews.click — GitHub Pages
 
-This repository hosts Drew's projects on GitHub Pages. The Re-Write It Project is at https://drews.click/rewrite/ and its child pages. No ChatGPT hosting or server is required.
+This repository hosts Drew's film and theater reviews on GitHub Pages, plus his unlisted projects under `/p/`. To add a review, see [reviews/README.md](reviews/README.md). The Re-Write It Project is at https://drews.click/rewrite/ and its child pages. No ChatGPT hosting or server is required.
 
 ## First publication
 
@@ -32,7 +32,7 @@ Official guidance: https://docs.github.com/en/pages/configuring-a-custom-domain-
 - Each push rebuilds and publishes the site. The workflow also checks the spreadsheet twice an hour; scheduled GitHub jobs can be delayed. For an immediate refresh, use **Actions → Publish drews.click → Run workflow**. Scheduled workflows in inactive public repositories can be disabled by GitHub after 60 days without activity; re-enable the workflow in Actions if that happens.
 - Spreadsheet changes are included in generated HTML, including FAQ structured data and donation prices. If Google is unavailable, the build uses the approved content snapshot rather than breaking the site.
 - Forms submit directly to the existing verified FormSubmit recipient. Donorbox handles donations. No live form or payment submissions were made during export checks.
-- Add future static projects inside `public/<project-name>/` and link them from `public/index.html`.
+- Add future static projects inside `public/p/<project-name>/` and link them from `public/p/projects/index.html`.
 
 ## Local build
 

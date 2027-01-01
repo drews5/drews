@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "reviews": "node scripts/reviews.mjs",
+    "review:new": "node scripts/new-review.mjs",
     "build:production": "node scripts/build-production.mjs",
     "check:production": "node scripts/check-production.mjs",
     "check": "node scripts/check.mjs",
@@ -14,6 +16,7 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2",
-    "linkedom": "0.18.14"
+    "linkedom": "0.18.14",
+    "marked": "^15.0.12"
   }
 }
