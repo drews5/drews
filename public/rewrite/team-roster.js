@@ -50,7 +50,7 @@ function makeProfile(doc,id,profile,grids){
   const grid=grids.get(section);if(!grid)continue;
   const card=element(doc,'article','person-card');card.dataset.teamMember=id;card.dataset.group=(profile.sections?.includes('board')??(profile.section==='board'))?'board of directors':'';
   const photo=element(doc,'button','person-photo'),pic=element(doc,'img');pic.loading='lazy';pic.decoding='async';photo.append(pic);
-  const button=element(doc,'button','bio-button','Read bio →');
+  const button=element(doc,'button','bio-button','Read bio');
   for(const trigger of [photo,button]){trigger.type='button';trigger.dataset.openDialog=dialogId;}
   card.append(photo,element(doc,'h3'),element(doc,'p','person-role'),button);grid.append(card);
  }
