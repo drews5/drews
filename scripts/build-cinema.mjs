@@ -17,18 +17,36 @@ const cache=process.env.CINEMA_CORE_CACHE?resolve(process.env.CINEMA_CORE_CACHE)
 const sha=data=>createHash('sha256').update(data).digest('hex').slice(0,16);
 const run=(cmd,args,cwd)=>execFileSync(cmd,args,{cwd,stdio:'inherit',timeout:240000,env:{...process.env,HUSKY:'0'}});
 
+// Files named *.force.css replace Nuvio's TV styles outright, so every declaration in them is marked !important.
+// Custom properties and keyframes are left alone.
+export function force(css){
+ const text=css.replace(/\/\*[^]*?\*\//g,'');
+ let out='',buffer='',depth=0,frames=-1;
+ const flush=()=>/^\s*(?!--)[a-z-]+\s*:/.test(buffer)&&frames<0&&!/!important/.test(buffer)?buffer.trimEnd()+' !important':buffer;
+ for(const c of text){
+  if(c==='{'){if(/@keyframes/.test(buffer))frames=depth;depth++;out+=buffer+c;buffer='';}
+  else if(c==='}'){out+=flush()+c;buffer='';depth--;if(depth===frames)frames=-1;}
+  else if(c===';'){out+=flush()+c;buffer='';}
+  else buffer+=c;
+ }
+ return out+buffer;
+}
+
 // The design layer is plain CSS split by area and concatenated in filename order.
 export async function bundleStyles(){
  const dir=join(cinemaDir,'styles');
  const names=(await readdir(dir)).filter(n=>n.endsWith('.css')).sort();
- const parts=await Promise.all(names.map(async n=>`/* ${n} */\n`+await readFile(join(dir,n),'utf8')));
+ const parts=await Promise.all(names.map(async n=>{
+  const css=await readFile(join(dir,n),'utf8');
+  return `/* ${n} */\n`+(n.endsWith('.force.css')?force(css):css);
+ }));
  return parts.join('\n');
 }
 
 // Compiled Nuvio output depends only on upstream, patches and toolchain; styles are overlaid.
 async function coreKey(){
  const h=createHash('sha256').update(revision).update(process.version);
- for(const f of ['scripts/build-cinema.mjs','cinema/patches.mjs','cinema/audio.js'])h.update(await readFile(join(root,f)));
+ for(const f of ['scripts/build-cinema.mjs','cinema/patches.mjs','cinema/interface.mjs','cinema/ui/cinemaWeb.js','cinema/ui/glass.js','cinema/audio.js'])h.update(await readFile(join(root,f)));
  return h.digest('hex');
 }
 
@@ -60,6 +78,7 @@ async function main(){
   await writeFile(join(staging,'assets','cinema.css'),css);
   // Tabs opened before the stylesheet rename still poll for cinema-mobile.css; keep it so they can update and reload.
   await writeFile(join(staging,'assets','cinema-mobile.css'),css);
+  await cp(join(cinemaDir,'fonts'),join(staging,'assets','fonts'),{recursive:true});
   await cp(join(root,'scripts','cinema-live.js'),join(staging,'cinema-live.js'));
   await cp(join(cinemaDir,'audio-worker.js'),join(staging,'audio-worker.js'));
   // Corresponding source: pinned upstream plus every downstream file (GPL-3.0).

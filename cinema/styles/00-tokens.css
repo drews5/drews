@@ -1,3 +1,6 @@
+/* Mona Sans, SIL Open Font License: cinema/fonts/OFL.txt */
+@font-face { font-family: "Mona Sans"; src: url("fonts/mona-sans.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+
 /* Cinema design tokens. Browser builds only; TV builds keep Nuvio's own theme. */
 :root.cinema-web {
   --cinema-bg: #141414;

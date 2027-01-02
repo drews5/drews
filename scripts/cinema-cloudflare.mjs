@@ -1,4 +1,4 @@
-import {readFile,writeFile,stat,readdir,unlink} from 'node:fs/promises';
+import {readFile,writeFile,stat,readdir,unlink,copyFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 const root=resolve(process.env.CINEMA_OUTPUT||'cinema-dist');
 const max=25*1024*1024;
@@ -30,6 +30,9 @@ await writeFile(join(root,'_headers'),`/*
 /assets/cinema-mobile.css
   Cache-Control: no-cache, must-revalidate
 `);
+// Only the logo helper runs code; every other request stays a plain static file.
+await copyFile(join(import.meta.dirname,'..','cinema','logo-worker.js'),join(root,'_worker.js'));
+await writeFile(join(root,'_routes.json'),JSON.stringify({version:1,include:['/api/logo'],exclude:[]}));
 async function verify(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())await verify(path);else if((await stat(path)).size>max)throw Error('Cloudflare asset exceeds 25 MiB: '+path)}}
 await verify(root);
 console.log('Cinema assets ready for independent Cloudflare Pages deployment.');

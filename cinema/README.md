@@ -10,6 +10,12 @@ Cinema is a browser build of [NuvioWeb](https://github.com/gablilli/NuvioWeb) (G
 ## Layout
 
 - `patches.mjs` — every edit to upstream source. Each edit must match exactly once, so an upstream change fails the build instead of silently skipping a patch. Current patches: browser runtime classes (`cinema-web`, `cinema-touch`, `cinema-pointer`, `cinema-tv`), `viewport-fit=cover`, email/password sign-in for browsers (the official server advertises `email_password_auth`), a visible QR/email switch, pointer/touch activation in the focus engine (upstream wires it only on webOS), TV-only update checks, and I18n for the add-on remote page.
+- `interface.mjs` and `ui/cinemaWeb.js` — Drew's own browser interface: the home page (featured titles, Continue Watching, rows), one navigation bar, plain row names, search suggestions, the Back button, and mouse and keyboard controls in the player. `interface.mjs` holds the hooks into upstream files; `cinemaWeb.js` holds the code. Browsers always use this home, so Nuvio's Home Layout and Focused Poster settings only affect TVs.
+- `ui/glass.js` — the artwork layer behind the whole app and the glass over it. Chrome and Edge bend the picture at the edges of each piece of glass; Safari and Firefox show the same glass without the bend. The technique follows samasante/liquid-glass and archisvaze/liquid-glass (both MIT); the code is our own.
+- Play starts the first source, in your add-ons' order, that this browser can decode. "Versions" on a title page, or "Choose a version" while it starts, opens the full list.
+- `fonts/` — Mona Sans (SIL Open Font License), copied to `assets/fonts` at build time.
+- `logo-worker.js` — one Cloudflare route, `/api/logo?id=tt…`, which relays a title logo so Cinema can tell whether it is black artwork and show it in white. Everything else on the site stays static.
+- `styles/60-cinema.force.css` — the whole visual system. `*.force.css` files have `!important` added at build time so they replace the TV styles; write them as normal CSS.
 - `styles/*.css` — bundled in filename order into `assets/cinema.css`. `00-tokens.css` holds the design tokens; everything is scoped to `.cinema-web`, so TVs keep the upstream layout and remote navigation.
 
 ## Build and cache
