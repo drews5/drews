@@ -35,17 +35,19 @@ function renderDelivery(stack,count,giftAmount=count*5){if(!stack)return;const g
   groups.forEach(group=>{const unit=group.dataset.deliveryUnit,number=parts[unit],images=$$('.delivery-piece',group);group.hidden=number===0;group.dataset.pieceCount=String(number);group.style.setProperty('--fan-scale',number>1?'.65':'0');images.forEach((image,i)=>{image.classList.toggle('is-shown',i<number);const position=number>1?(i-(number-1)/2)/(number-1):0;image.style.setProperty('--fan-x',(position*54)+'%');image.style.setProperty('--fan-y',(Math.abs(position)*12)+'px');image.style.setProperty('--fan-tilt',(position*10)+'deg');image.style.zIndex=String(i);});});
   stack.setAttribute('aria-label',count>1?count.toLocaleString('en-US')+' complete school supply kits':'One spiral notebook, one folder, twelve colored pencils, five pencils, and five pens');
  }
+const suggestedGift=50;
 $$('.donation-picker').forEach(form=>{
  const choices=$$('.amount-choice',form),custom=$('[data-custom]',form),amount=$('[name=amount]',form),error=$('.form-error',form),submit=$('[type=submit]',form),kit=form.closest('.home-kit');
- let selected=null,interacted=false,dwellTimer=null,inView=false;
+ let selected=null,interacted=false;
  const heading=kit?.querySelector('[data-kit-heading]'),total=kit?.querySelector('[data-kit-kits]'),note=kit?.querySelector('[data-kit-note]'),stack=kit?.querySelector('.kit-stack'),groups=stack?$$('[data-delivery-unit]',stack):[];
  function drawKits(count,giftAmount=count*5){renderDelivery(stack,count,giftAmount);}
- function stopDwell(){clearTimeout(dwellTimer);dwellTimer=null;}
  function impact(n){if(!kit)return;const valid=validAmount(n),count=valid?Math.floor(Math.round(n*100)/(kitPrice*100)):0;kit.classList.toggle('kit-impact-active',valid);heading.textContent=valid?'Your gift can provide':'Each student receives:';total.hidden=!valid;total.textContent=count?count.toLocaleString('en-US')+' complete kit'+(count===1?'':'s'):'Part of a kit';
   $$('[data-kit-supply]',kit).forEach(el=>{const quantity=Number(el.dataset.kitSupply)*(count||1);el.textContent=quantity.toLocaleString('en-US')+' '+(count<=1?el.dataset.single:el.dataset.plural.replace('{n}',quantity.toLocaleString('en-US')));});$('.kit-contents',kit).hidden=valid&&count===0;$('.kit-contents',kit).setAttribute('aria-label',valid?'Supplies your gift can provide':'Supplies in each kit');
   const remainder=valid?Math.round(n*100)%Math.round(kitPrice*100):0;note.textContent=valid?(count?(remainder?formatGiftMoney(remainder/100)+' also helps fund supplies.':''):'Every gift helps fund school supplies.'):'';note.hidden=!note.textContent;$('[data-kit-announcement]',kit).textContent=valid?('Your '+formatGiftMoney(n)+' gift can provide ')+total.textContent+'.':'';if(valid)drawKits(count,n);else drawKits(1);submit.textContent=valid?'Donate '+formatGiftMoney(n):'Donate';
  }
- function touch(){interacted=true;stopDwell();}
+ function touch(){interacted=true;}
+ // Start on the suggested gift. The artwork keeps showing one kit until a visitor chooses an amount.
+ function suggest(n){selected=n;amount.disabled=false;amount.value=String(n);choices.forEach(c=>{const on=Number(c.dataset.amount)===n;c.classList.toggle('selected',on);c.setAttribute('aria-pressed',String(on));});submit.textContent='Donate '+formatGiftMoney(n);}
  function choose(n){touch();selected=n;amount.disabled=false;amount.value=String(n);custom.value='';custom.setCustomValidity('');$('.custom-choice',form).classList.remove('active');choices.forEach(c=>{const on=Number(c.dataset.amount)===n;c.classList.toggle('selected',on);c.setAttribute('aria-pressed',String(on));});error.textContent='';impact(n);}
  choices.forEach(c=>c.addEventListener('click',()=>choose(Number(c.dataset.amount))));
  custom.addEventListener('focus',()=>{touch();selected=null;amount.disabled=true;choices.forEach(c=>{c.classList.remove('selected');c.setAttribute('aria-pressed','false');});$('.custom-choice',form).classList.add('active');if(!custom.value)impact(null);});
@@ -53,6 +55,7 @@ $$('.donation-picker').forEach(form=>{
  form.addEventListener('submit',e=>{touch();if(selected===null&&!custom.value.trim()){amount.disabled=true;return;}const n=selected??Number(custom.value);if(!validAmount(n)){e.preventDefault();error.textContent='Enter an amount from $1 to $100,000.';custom.focus();return;}amount.disabled=false;amount.value=String(Math.round(n*100)/100);});
  document.addEventListener('site-content-updated',event=>{
   if(!event.detail.changed.includes('kit_price'))return;
+  if(!interacted){impact(null);suggest(suggestedGift);return;}
   const current=selected??(custom.value.trim()?Number(custom.value):null);
   if(validAmount(current)){
    const matching=choices.find(c=>Number(c.dataset.amount)===current);selected=matching?current:null;
@@ -60,9 +63,8 @@ $$('.donation-picker').forEach(form=>{
    custom.value=matching?'':String(current);$('.custom-choice',form).classList.toggle('active',!matching);amount.disabled=false;amount.value=String(current);impact(current);
   }else impact(null);
  });
- if(kit){drawKits(1);function dwell(){stopDwell();if(!interacted&&inView&&!document.hidden)dwellTimer=setTimeout(()=>{dwellTimer=null;if(!interacted&&inView&&!document.hidden){choose(kitPrice);observer?.disconnect();}},7000);}
-  const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{inView=entries[0].isIntersecting&&entries[0].intersectionRatio>=.55;dwell();},{threshold:[0,.55]}):null;observer?.observe($('.kit-summary',kit));document.addEventListener('visibilitychange',dwell);
- }
+ if(kit)drawKits(1);
+ suggest(suggestedGift);
 });
 $$('.testimonials').forEach(carousel=>{
  function show(choice,relative=false){
@@ -133,14 +135,15 @@ if(!reducedMotion&&'IntersectionObserver' in window){
 
 // Show the contents of a gift, then keep checkout on the nonprofit's Donorbox.
 $$('.gift-builder').forEach(builder=>{
- const input=$('#gift-custom',builder),choices=$$('[data-gift-amount]',builder),checkout=$('[data-gift-checkout]',builder),error=$('#gift-amount-error',builder),kits=$('[data-gift-kits]',builder),note=$('[data-gift-note]',builder),supplies=$('.gift-preview-supplies',builder);
+ const input=$('#gift-custom',builder),choices=$$('[data-gift-amount]',builder),checkout=$('[data-gift-checkout]',builder),error=$('#gift-amount-error',builder),kits=$('[data-gift-kits]',builder),note=$('[data-gift-note]',builder),supplies=$('.gift-preview-supplies',builder),intervals=$$('[data-gift-interval]',builder);let interval='o';
  function update(){const amount=Number(input.value),valid=input.value.trim()!==''&&validAmount(amount);checkout.setAttribute('aria-disabled',String(!valid));input.setAttribute('aria-invalid',String(!valid));error.textContent=valid?'':'Enter an amount from $1 to $100,000.';choices.forEach(b=>b.setAttribute('aria-pressed',String(valid&&Number(b.dataset.giftAmount)===amount)));if(!valid)return;
   const count=Math.floor((Math.round(amount*100))/(kitPrice*100));kits.textContent=count?count.toLocaleString('en-US')+' kit'+(count===1?'':'s'):'Part of a kit';renderDelivery($('.kit-delivery-visual',builder),count,amount);$('[data-gift-announcement]',builder).textContent='Your gift can provide '+kits.textContent+'.';supplies.hidden=count===0;
   $$('[data-gift-supply]',builder).forEach(el=>{const n=Number(el.dataset.giftSupply)*count;el.textContent=n.toLocaleString('en-US')+' '+(count===1?el.dataset.single:el.dataset.plural.replace('{n}',n.toLocaleString('en-US')));});
   const remainder=Math.round(amount*100)%Math.round(kitPrice*100);note.textContent=count?(remainder?formatGiftMoney(remainder/100)+' also helps fund supplies.':''):formatGiftMoney(amount)+' helps fund school supplies.';note.hidden=!note.textContent;
-  const url=new URL(builder.dataset.donationUrl);url.searchParams.set('amount',String(Math.round(amount*100)/100));url.searchParams.set('default_interval','o');checkout.href=url.href;checkout.textContent='Donate '+formatGiftMoney(amount);
+  const url=new URL(builder.dataset.donationUrl);url.searchParams.set('amount',String(Math.round(amount*100)/100));url.searchParams.set('default_interval',interval);checkout.href=url.href;checkout.textContent='Donate '+formatGiftMoney(amount)+(interval==='m'?' monthly':'');
  }
  document.addEventListener('site-content-updated',event=>{if(event.detail.changed.some(key=>key==='kit_price'||key==='donation_url'))update();});
+ intervals.forEach(b=>b.addEventListener('click',()=>{interval=b.dataset.giftInterval;intervals.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
  choices.forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.giftAmount;update();}));input.addEventListener('input',update);checkout.addEventListener('click',e=>{if(checkout.getAttribute('aria-disabled')==='true'){e.preventDefault();input.focus();}});update();
 });
 

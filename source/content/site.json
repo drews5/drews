@@ -1,7 +1,7 @@
 {
   "name": "The Re-Write It Project",
   "email": "therewriteitproject@gmail.com",
-  "address": "1433 W. Berteau Ave, Chicago, IL 60613-1914",
+  "address": "Chicago, Illinois",
   "ein": "86-3270888",
   "students": 18500,
   "kit_price": 5,
@@ -44,9 +44,7 @@
       "logo": "/assets/partner-after-school.webp"
     },
     {
-      "name": "GAP Community Child Care Center",
-      "logo": "/assets/partner-gap.webp",
-      "url": "https://gapccc.com/"
+      "name": "GAP Community Child Care Center"
     },
     {
       "name": "Reduce Waste Chicago",

@@ -57,7 +57,6 @@
   {
     "name": "Connecting Chicago",
     "logo": "/assets/partners/copy-of-our-impact-03.webp",
-    "url": "https://www.connectingchicago.org/",
     "aliases": []
   },
   {
@@ -75,13 +74,7 @@
     "aliases": []
   },
   {
-    "name": "GAP Community Child Care Center",
-    "logo": "/assets/partner-gap.webp",
-    "url": "https://gapccc.com/",
-    "aliases": [
-      "GAP Community Child Development Center",
-      "gapccc"
-    ]
+    "name": "GAP Community Child Care Center"
   },
   {
     "name": "Jesse White Foundation",

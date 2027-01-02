@@ -123,3 +123,19 @@ test('an unavailable sheet fails the build without replacing the published snaps
  const result=spawnSync(process.execPath,['--import',fileURLToPath(new URL('./offline-fetch.mjs',import.meta.url)),'scripts/build.mjs'],{cwd:fileURLToPath(new URL('../',import.meta.url)),env:{...process.env,SKIP_LIVE_CONTENT:''},encoding:'utf8',timeout:15000});
  assert.notEqual(result.status,0);assert.match(result.stderr,/keeping the previously published site/);assert.deepEqual(await readFile(file),before);
 });
+
+test('both giving forms start at $50, and the kit artwork still opens on one kit',()=>{
+ const doc=page(home);initialize(doc);
+ assert.equal(doc.querySelector('.amount-choice.selected').dataset.amount,'50');assert.equal(doc.querySelector('[name=amount]').value,'50');assert.equal(doc.querySelector('[name=amount]').disabled,false);
+ assert.equal(doc.querySelector('.donation-picker>.button').textContent,'Donate $50');assert.equal(doc.querySelector('[data-kit-heading]').textContent,'Each student receives:');
+ applyLiveContent(doc,defaults,{...defaults,kit_price:6},config.original);
+ assert.equal(doc.querySelector('[name=amount]').value,'50');assert.equal(doc.querySelector('[data-kit-kits]').hidden,true);
+ const giving=page(give);initialize(giving);
+ assert.equal(giving.querySelector('#gift-custom').value,'50');assert.equal(giving.querySelector('[data-gift-amount][aria-pressed="true"]').dataset.giftAmount,'50');assert.equal(giving.querySelector('[data-gift-kits]').textContent,'10 kits');
+});
+test('the giving page can send a monthly gift to checkout',()=>{
+ const doc=page(give);initialize(doc);const checkout=doc.querySelector('[data-gift-checkout]');
+ assert.equal(new URL(checkout.href).searchParams.get('default_interval'),'o');
+ doc.querySelector('[data-gift-interval="m"]').click();
+ const url=new URL(checkout.href);assert.equal(url.searchParams.get('default_interval'),'m');assert.equal(url.searchParams.get('amount'),'50');assert.equal(checkout.textContent,'Donate $50 monthly');
+});

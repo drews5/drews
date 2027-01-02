@@ -11,7 +11,7 @@
     "section": "Impact",
     "key": "underfunded_percent",
     "label": "Illinois districts underfunded",
-    "value": 0.83,
+    "value": 0.66,
     "type": "percent",
     "notes": "Enter a percentage. Keep the reporting source current when this changes."
   },
@@ -19,9 +19,9 @@
     "section": "Impact",
     "key": "budget_gap_millions",
     "label": "CPS budget gap (millions)",
-    "value": 391,
+    "value": 732.5,
     "type": "number",
-    "notes": "Enter millions of dollars. 391 displays as $391M."
+    "notes": "Enter millions of dollars. 732.5 displays as $732.5M."
   },
   {
     "section": "Impact",
@@ -35,7 +35,7 @@
     "section": "Impact",
     "key": "metric_districts_label",
     "label": "School funding statistic label",
-    "value": "of Illinois school districts underfunded",
+    "value": "of Illinois school districts funded below the state’s goal",
     "type": "text",
     "notes": ""
   },
@@ -43,7 +43,7 @@
     "section": "Impact",
     "key": "metric_budget_label",
     "label": "Budget statistic label",
-    "value": "Chicago Public Schools’ projected budget gap",
+    "value": "Chicago Public Schools’ starting budget gap for 2026–27",
     "type": "text",
     "notes": ""
   },
@@ -51,7 +51,7 @@
     "section": "Impact",
     "key": "underfunded_note",
     "label": "School funding source note",
-    "value": "The school funding figure comes from a 2018 Education Trust report on Illinois school funding.",
+    "value": "In fiscal year 2027, 558 of 850 Illinois school districts (66%) are funded below 90% of their adequacy target, the goal set in state law. Source: Illinois State Board of Education figures reported by Capitol News Illinois, August 2026.",
     "type": "text",
     "notes": ""
   },
@@ -59,7 +59,7 @@
     "section": "Impact",
     "key": "budget_note",
     "label": "Budget source note",
-    "value": "The budget figure was CPS’s initial projected deficit for fiscal year 2025, before its proposed budget was balanced.",
+    "value": "CPS began its fiscal year 2027 budget with a $732.5 million deficit, then closed it in the budget approved in July 2026.",
     "type": "text",
     "notes": ""
   },
@@ -67,7 +67,7 @@
     "section": "Impact",
     "key": "budget_source_url",
     "label": "Budget source link",
-    "value": "https://www.cps.edu/about/finance/budget/budget-2025/budget-overview-2025/",
+    "value": "https://www.cps.edu/about/finance/budget/budget-2027/budget-overview-2027/",
     "type": "url",
     "notes": ""
   },
@@ -107,7 +107,7 @@
     "section": "Contact",
     "key": "address",
     "label": "Mailing address",
-    "value": "1433 W. Berteau Ave, Chicago, IL 60613-1914",
+    "value": "Chicago, Illinois",
     "type": "text",
     "notes": ""
   },
