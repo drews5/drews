@@ -66,7 +66,14 @@ $$('.donation-picker').forEach(form=>{
  if(kit)drawKits(1);
  suggest(suggestedGift);
 });
+function motionControl(subject,className,onChange){
+ const button=document.createElement('button');button.type='button';button.className='motion-control '+className;
+ button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="motion-pause" d="M8 5v14M16 5v14"/><path class="motion-play" d="M8 5l11 7-11 7z"/></svg>';
+ function set(paused){button.dataset.paused=String(paused);button.setAttribute('aria-label',(paused?'Play ':'Pause ')+subject);onChange(paused);}
+ button.addEventListener('click',()=>set(button.dataset.paused!=='true'));set(false);return {button,set};
+}
 $$('.testimonials').forEach(carousel=>{
+ let paused=reducedMotion,hovered=false,control=null;const stop=()=>control?.set(true);
  function show(choice,relative=false){
   const slides=$$('[data-slide]',carousel),dots=$$('[data-slide-to]',carousel);if(!slides.length)return;
   const active=Math.max(slides.findIndex(slide=>!slide.hidden),0);
@@ -74,10 +81,15 @@ $$('.testimonials').forEach(carousel=>{
   slides.forEach((slide,i)=>slide.hidden=i!==index);dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index)));
  }
  $('.slides',carousel).setAttribute('aria-live','off');
- $('.carousel-prev',carousel).addEventListener('click',()=>show(-1,true));$('.carousel-next',carousel).addEventListener('click',()=>show(1,true));
- carousel.addEventListener('click',event=>{const button=event.target.closest('[data-slide-to]');if(button)show(Number(button.dataset.slideTo));});
- carousel.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();show(event.key==='ArrowLeft'?-1:1,true);}});
- if(!reducedMotion)setInterval(()=>{if(!document.hidden&&!carousel.contains(document.activeElement))show(1,true);},6500);
+ $('.carousel-prev',carousel).addEventListener('click',()=>{stop();show(-1,true);});$('.carousel-next',carousel).addEventListener('click',()=>{stop();show(1,true);});
+ carousel.addEventListener('click',event=>{const button=event.target.closest('[data-slide-to]');if(button){stop();show(Number(button.dataset.slideTo));}});
+ carousel.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();stop();show(event.key==='ArrowLeft'?-1:1,true);}});
+ if(!reducedMotion){
+  control=motionControl('testimonials','carousel-motion',value=>{paused=value;});carousel.append(control.button);
+  carousel.addEventListener('pointerenter',event=>{hovered=event.pointerType==='mouse';});carousel.addEventListener('pointerleave',()=>{hovered=false;});
+  // Quotes run to 40 words, so each one stays up long enough to read.
+  setInterval(()=>{if(!document.hidden&&!paused&&!hovered&&!carousel.contains(document.activeElement))show(1,true);},9000);
+ }
 });
 // A single value at a time; native scroll snapping also supports touch swipes.
 $$('.values-carousel').forEach(carousel=>{

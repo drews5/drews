@@ -47,7 +47,7 @@ test('normal refreshes preserve the approved dot pattern and percentage edits ar
  const doc=page(home),dots=[...doc.querySelectorAll('.metric-districts-piece')],original=dots.map(dot=>dot.getAttribute('fill'));
  applyLiveContent(doc,defaults,defaults,config.original);assert.deepEqual(dots.map(dot=>dot.getAttribute('fill')),original);
  const edited={...defaults,underfunded_percent:.8};applyLiveContent(doc,defaults,edited,config.original);
- assert.equal(dots.filter(dot=>dot.getAttribute('fill')==='#d9d9d9').length,80);
+ assert.equal(dots.filter(dot=>dot.getAttribute('fill')==='#ff9686').length,80);
  applyLiveContent(doc,edited,defaults,config.original);assert.deepEqual(dots.map(dot=>dot.getAttribute('fill')),original);
 });
 
@@ -60,7 +60,7 @@ test('refreshes metrics, safe copy, pricing, links, FAQ schema and email copy co
  assert.equal(intro.innerHTML,originalIntro,'unchanged hero line breaks survive');
  assert.equal(doc.querySelector('.hero-ticker [data-count]'),null,'the homepage ticker is static');assert.equal(doc.querySelector('[data-site-number=kits]').textContent,'19,123');
  assert.equal(doc.querySelector('[data-content=metric_budget_label]').closest('.metric').querySelector('[data-metric-count]').textContent,'$402.5M');
- assert.equal([...doc.querySelectorAll('.metric-districts-piece')].filter(d=>d.getAttribute('fill')==='#d9d9d9').length,80);
+ assert.equal([...doc.querySelectorAll('.metric-districts-piece')].filter(d=>d.getAttribute('fill')==='#ff9686').length,80);
  assert.equal(doc.querySelector('.donation-picker').getAttribute('action'),next.donation_url);
  assert.equal(doc.querySelector('.amount-choice').dataset.amount,'6');assert.equal(doc.querySelector('.amount-choice[data-amount="50"] small').textContent,'8 kits');
  assert.equal(doc.querySelector('.footer-email').textContent,next.email);assert.equal(doc.querySelector('[data-copy-email]').dataset.copyEmail,next.email);
