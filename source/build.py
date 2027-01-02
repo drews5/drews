@@ -5,6 +5,7 @@ import json,shutil,csv,hashlib,re
 from PIL import Image
 from functools import lru_cache
 P=Path(__file__).resolve().parent;D=P/'.generated-pages'
+PARTNER_LOGOS=D/'partner-logos';PARTNER_LOGOS.mkdir(parents=True,exist_ok=True)
 COPY=json.loads((P/'content/team-copy.json').read_text())['team_text']
 S=json.loads((P/'content/site.json').read_text());T=json.loads((P/'content/team.json').read_text());PARTNERS=json.loads((P/'content/partners.json').read_text())
 def e(v):return esc(str(v),quote=True)
@@ -18,17 +19,35 @@ def image_size(file):
   with Image.open(path) as im:return im.size
  except (OSError,ValueError):return None
 RESPONSIVE=json.loads((P/'content/responsive-images.json').read_text()) if (P/'content/responsive-images.json').exists() else {}
-def img(file,alt,cls='',lazy=True):
+def img(file,alt,cls='',lazy=True,*,sizes=None,priority=None,variants=None):
  size=image_size(file);dimensions=f' width="{size[0]}" height="{size[1]}"' if size else ''
- variants=RESPONSIVE.get(file,[])
- sizes='(max-width:700px) 50vw, 300px' if '/team/' in file else '(max-width:700px) 90vw, 640px'
+ source=file
+ if variants is None:
+  variants=RESPONSIVE.get(file,[])
+  if variants:source=next((x['src'] for x in variants if x['width']>=640),variants[-1]['src'])
+ sizes=sizes or ('(max-width:700px) 50vw, 300px' if '/team/' in file else '(max-width:700px) 90vw, 640px')
+ if lazy:sizes='auto, '+sizes
  srcset=' srcset="'+', '.join(f'{x["src"]} {x["width"]}w' for x in variants)+'" sizes="'+sizes+'"' if variants else ''
- source=next((x['src'] for x in variants if x['width']>=640),variants[-1]['src']) if variants else file
- priority='high' if not lazy and file in ['/assets/volunteers.webp','/assets/logo.webp'] else 'low' if lazy else 'auto'
- return f'<img src="{e(source)}" alt="{e(alt)}" class="{cls}" loading="eager" decoding="async"{dimensions}{srcset} fetchpriority="{priority}">'
+ loading='lazy' if lazy else 'eager'
+ fetchpriority=f' fetchpriority="{priority}"' if priority else ''
+ return f'<img src="{e(source)}" alt="{e(alt)}" class="{cls}" loading="{loading}" decoding="async"{dimensions}{srcset}{fetchpriority}>'
+
+@lru_cache(maxsize=None)
+def partner_logo_variants(file):
+ size=image_size(file)
+ if not size or size[0]<=160 or Path(file).suffix!='.webp':return []
+ variants=[]
+ with Image.open(P.parent/'public/rewrite'/file.lstrip('/')) as logo:
+  for width in (160,320):
+   if width>=logo.width:break
+   name=file.removeprefix('/assets/').replace('/','__').removesuffix('.webp')+f'-{width}.webp'
+   logo.resize((width,max(1,round(logo.height*width/logo.width))),Image.Resampling.LANCZOS).save(PARTNER_LOGOS/name,quality=85)
+   variants.append({'src':'/assets/partner-logos/'+name,'width':width})
+ return variants+[{'src':file,'width':size[0]}]
 
 def kit_asset(file):return file+'?v='+hashlib.sha256((P.parent/'public/rewrite'/file.lstrip('/')).read_bytes()).hexdigest()[:10]
 def btn(text,href,style='pink',extra=''):return f'<a class="button {style}" href="{e(href)}" {extra}>{text}</a>'
+def motion_control(label):return f'<button type="button" class="motion-toggle" data-motion-toggle="{e(label)}" hidden>Pause {e(label)}</button>'
 def icon(name):
  paths={
  'notebook':'<rect x="8" y="4" width="23" height="32" rx="2"/><path d="M5 10h6M5 17h6M5 24h6M5 31h6M17 12h8M17 18h8M17 24h6"/>',
@@ -68,17 +87,17 @@ def involvement():
 def home(scrolling=False):
  pictures=['volunteers','chapter-delivery','packing-kits','supply-delivery','supplies','community']
  if scrolling:
-  group=''.join(img('/assets/'+x+'.webp','',lazy=False) for x in pictures)
+  def strip(names,primary=False):
+   return ''.join(img('/assets/'+name+'.webp','',lazy=False,priority='high' if primary and i==0 else None) for i,name in enumerate(names))
   mobile_rows=[]
   for names in [pictures[:3],pictures[3:]]:
-   row=''.join(img('/assets/'+name+'.webp','',lazy=False) for name in names)
-   mobile_rows.append('<div class="hero-mobile-film-row"><div class="hero-mobile-film-track"><div class="hero-mobile-film-group">'+row+'</div><div class="hero-mobile-film-group">'+row+'</div></div></div>')
-  backdrop='<div class="hero-film" aria-hidden="true"><div class="hero-film-track"><div class="hero-film-group">'+group+'</div><div class="hero-film-group">'+group+'</div></div><div class="hero-mobile-film">'+''.join(mobile_rows)+'</div></div>'
+   mobile_rows.append('<div class="hero-mobile-film-row"><div class="hero-mobile-film-track"><div class="hero-mobile-film-group">'+strip(names,True)+'</div><div class="hero-mobile-film-group">'+strip(names)+'</div></div></div>')
+  backdrop='<div class="hero-film" aria-hidden="true"><div class="hero-film-track"><div class="hero-film-group">'+strip(pictures,True)+'</div><div class="hero-film-group">'+strip(pictures)+'</div></div><div class="hero-mobile-film">'+''.join(mobile_rows)+'</div></div>'
  else:
-  backdrop='<div class="hero-collage" aria-hidden="true">'+''.join(img('/assets/'+x+'.webp','',lazy=False) for x in pictures)+'</div>'
+  backdrop='<div class="hero-collage" aria-hidden="true">'+''.join(img('/assets/'+x+'.webp','',lazy=False,priority='high' if i==0 else None) for i,x in enumerate(pictures))+'</div>'
   columns=[(['volunteers','chapter-delivery','supply-delivery'],'organized-art-supplies'),(['packing-kits','supplies','community'],'ready-to-use-supply-kit')]
   backdrop+='<div class="hero-mobile-photos" aria-hidden="true">'+''.join('<div class="hero-photo-column">'+''.join(img('/assets/'+name+'.webp','',lazy=False) for name in names)+f'<div class="hero-photo-fill" style="background-image:url(/assets/photos/{filler}.webp)"></div></div>' for names,filler in columns)+'</div>'
- return f'''<section class="home-hero {'home-hero-scrolling' if scrolling else ''}">{backdrop}<div class="hero-shade"></div><div class="home-hero-content"><h1 data-content="hero_heading">Rewriting the<br>narrative in education</h1><p data-content="hero_intro">Making essential learning materials more accessible<br class="desktop-only"> for students across Chicagoland.</p>{btn('Make a difference','/give/')}<div class="hero-ticker" role="img" aria-label="18,576 school supply kits distributed"><strong data-site-number="kits" aria-hidden="true">18,576</strong><span aria-hidden="true">kits distributed</span></div></div></section><section class="home-stats cream-section" id="community-metrics"><h2>Supporting our Chicago community</h2>{metrics(True)}</section>{kit()}<section class="home-partners"><h2>Meet our local partners</h2>{testimonials()}{partnerlogos(S['home_partners'])}<div class="view-all"><a class="text-link" href="/impact/#partners">View all →</a></div></section>{involvement()}{home_faq()}'''
+ return f'''<section class="home-hero {'home-hero-scrolling' if scrolling else ''}">{backdrop}<div class="hero-shade"></div><div class="home-hero-content"><h1 data-content="hero_heading">Rewriting the<br>narrative in education</h1><p data-content="hero_intro">Making essential learning materials more accessible<br class="desktop-only"> for students across Chicagoland.</p>{btn('Make a difference','/give/')}<div class="hero-ticker" role="img" aria-label="18,576 school supply kits distributed"><strong data-site-number="kits" aria-hidden="true">18,576</strong><span aria-hidden="true">kits distributed</span></div></div>{motion_control('hero photos') if scrolling else ''}</section><section class="home-stats cream-section" id="community-metrics"><h2>Supporting our Chicago community</h2>{metrics(True)}</section>{kit()}<section class="home-partners"><h2>Meet our local partners</h2>{testimonials()}{partnerlogos(S['home_partners'])}<div class="view-all"><a class="text-link" href="/impact/#partners">View all →</a></div></section>{involvement()}{home_faq()}'''
 def home_scrolling():return home(True)
 
 def photo(key,caption='',cls='',lazy=True,gallery=False):
@@ -111,12 +130,12 @@ def kit():
  return f'''<section class="home-kit blue-section" id="inside-the-kit"><h2>A look inside the kit</h2><div class="kit-layout"><div class="kit-art">{stack}</div><div class="kit-copy"><div class="kit-summary"><h3 data-kit-heading>Each student receives:</h3><output class="kit-gift-total" data-kit-kits hidden></output></div>{contents}<p data-content="kit_mission">We believe that every kid has a right to quality school supplies.</p>{donation_widget('kit')}<p class="kit-gift-note" data-kit-note hidden></p><p class="kit-request-link"><a href="/receive/">Need supplies? Request a kit →</a></p><span class="sr-only" role="status" aria-live="polite" data-kit-announcement></span></div></div></section>'''
 def testimonials():
  slides=''.join(f'<div class="quote-slide" data-slide="{i}" {"hidden" if i else ""}><div class="quote-image">{img(q["photo"],q["alt"],q.get("photo_class",""),lazy=True)}</div><div class="quote-copy"><blockquote data-content="quote_{i}_text">“{e(q["quote"])}”</blockquote><p data-content="quote_{i}_name">{e(q["name"])}</p></div></div>' for i,q in enumerate(S['testimonials']))
- return f'<div class="testimonials" aria-roledescription="carousel" aria-label="Partner testimonials" tabindex="0"><button class="carousel-prev" aria-label="Previous testimonial">‹</button><div class="slides" aria-live="polite">{slides}</div><button class="carousel-next" aria-label="Next testimonial">›</button><div class="carousel-dots">'+''.join(f'<button aria-label="Show testimonial {i+1}" aria-pressed="{"true" if i==0 else "false"}" data-slide-to="{i}"></button>' for i in range(len(S['testimonials'])))+'</div></div>'
+ return f'<div class="testimonials" aria-roledescription="carousel" aria-label="Partner testimonials" tabindex="0"><button class="carousel-prev" aria-label="Previous testimonial">‹</button><div class="slides" aria-live="polite">{slides}</div><button class="carousel-next" aria-label="Next testimonial">›</button><div class="carousel-dots">'+''.join(f'<button aria-label="Show testimonial {i+1}" aria-pressed="{"true" if i==0 else "false"}" data-slide-to="{i}"></button>' for i in range(len(S['testimonials'])))+'</div>'+motion_control('testimonials')+'</div>'
 def partnerlogos(items,cloud=False):
  lookup={''.join(c for c in p['name'].lower() if c.isalnum()):p.get('url','') for p in PARTNERS};parts=[]
  for p in items:
   url=p.get('url') or lookup.get(''.join(c for c in p['name'].lower() if c.isalnum()),'')
-  logo=img(p['logo'],'' if cloud else p['name']) if p.get('logo') else '<span class="partner-wordmark">'+e(p['name'])+'</span>'
+  logo=img(p['logo'],'' if cloud else p['name'],sizes='(max-width:700px) 22vw, 160px',variants=partner_logo_variants(p['logo'])) if p.get('logo') else '<span class="partner-wordmark">'+e(p['name'])+'</span>'
   inside=('<span class="partner-logo-art">'+logo+'</span><span class="partner-name">'+e(p['name'])+'</span>') if cloud else logo
   if cloud and not p.get('logo'):inside='<span class="partner-name partner-text-only">'+e(p['name'])+'</span>'
   attr=f' data-partner-name="{e(p["name"])}" data-partner-search="{e(p["name"]+" "+" ".join(p.get("aliases",[])))}"'
@@ -135,7 +154,7 @@ def values_carousel():
  values=[('Educational equity','notebook','We believe that access to quality school supplies is the first step in addressing educational inequities and helping students reach their fullest academic potential.'),('Sustainability','leaf','We collect used supplies, refurbish them, and distribute supply kits to elementary schools. This system promotes sustainable practices and ensures no good supplies go to waste.'),('Student leadership','people','Our central leadership team is made up entirely of college and high school students, so the whole organization is run by the same young people doing the on the ground work.'),('Community','heart','We deliberately match every chapter’s distribution to an elementary school in its own community, so students see firsthand that volunteer work is happening right in their own neighborhood.')]
  slides=''.join(f'<article class="value-slide" data-value-slide aria-labelledby="value-title-{i}"><div class="value-symbol">{icon(art)}</div><h3 id="value-title-{i}">{title}</h3><p>{copy}</p></article>' for i,(title,art,copy) in enumerate(values))
  dots=''.join(f'<button type="button" data-value-to="{i}" aria-label="Show {title.lower()}" aria-pressed="{"true" if i==0 else "false"}"></button>' for i,(title,art,copy) in enumerate(values))
- return f'<section class="values-editorial cream-section section-pad"><div class="editorial-label"><h2>Our core values</h2></div><div class="values-carousel" aria-roledescription="carousel" aria-label="Our core values"><div class="values-track" tabindex="0" aria-label="Swipe or use arrow keys to browse values">{slides}</div><div class="values-controls"><button type="button" data-value-prev aria-label="Previous value">‹</button><div class="values-dots">{dots}</div><button type="button" data-value-next aria-label="Next value">›</button></div></div></section>'
+ return f'<section class="values-editorial cream-section section-pad"><div class="editorial-label"><h2>Our core values</h2></div><div class="values-carousel" aria-roledescription="carousel" aria-label="Our core values"><div class="values-track" tabindex="0" aria-label="Swipe or use arrow keys to browse values">{slides}</div><div class="values-controls"><button type="button" data-value-prev aria-label="Previous value">‹</button><div class="values-dots">{dots}</div><button type="button" data-value-next aria-label="Next value">›</button></div>{motion_control("values carousel")}</div></section>'
 
 def founding_timeline():
  return '<section class="history-section wrap" id="our-story"><header class="history-intro"><h2>Our founding</h2></header><ol class="story-timeline"><li><div class="story-copy"><p class="story-date"><time datetime="2020">2020</time></p><h3>Founded by Chicago students</h3><p>Four Chicago high school students founded The Re-Write It Project in August 2020 after seeing how unequal access to learning resources affected students during the pandemic.</p></div></li><li><div class="story-copy"><p class="story-date">Present</p><h3>Student-led chapters carry it forward</h3><p>Chapters collect, refurbish, and distribute supplies in their own communities. The project has distributed <span data-site-number="kits">18,576</span> school supply kits.</p></div></li></ol></section>'
